@@ -1,0 +1,144 @@
+# Cyzer Calendar FOSS
+
+An offline-first Android calendar and agenda built with Kotlin and Jetpack Compose — part of the **Cyzer** suite alongside Cyzer Pass, Cyzer Gen and Cyzer Notes.
+
+Cyzer Calendar keeps events, calendars and reminders in a local encrypted database. There is no account, no sync, no cloud and no telemetry. Every recurrence and holiday is computed on-device.
+
+Current version: **1.0** (versionCode 1) · Android 7.0+ (`minSdk 24`) · `targetSdk 37`.
+
+## Key Security Properties
+
+* **No network access:** `android.permission.INTERNET` is never declared. The app declares only
+  notification, boot, biometric and exact-alarm permissions.
+* **Encryption at rest:** events, calendars and holidays live in a SQLCipher database. The database
+  passphrase is a random 32-byte value generated with `SecureRandom`.
+* **Key wrapping:** the database passphrase is stored in `EncryptedSharedPreferences`
+  (AES256-SIV keys, AES256-GCM values) under an Android Keystore AES256-GCM master key.
+  On API 28+ the app requests a **StrongBox**-backed key and falls back to the TEE-backed
+  Keystore when the device does not provide one.
+* **Optional app lock:** a Master PIN is stored as a BCrypt hash (cost 12), never in plaintext.
+  Fingerprint/face unlock is a convenience gate over the PIN and is only offered once a PIN exists.
+* **Brute-force resistance:** five failed PIN attempts trigger a persisted 60-second lockout that
+  survives process death. A successful unlock resets the counter.
+* **Auto-relock:** optionally locks again as soon as the app leaves the foreground.
+* **Backup exclusion:** Android auto-backup is disabled (`allowBackup=false`). The only backups
+  are explicit, passphrase-encrypted archives created by the user.
+* **Recoverable startup:** if the encrypted database or its Keystore key cannot be opened, the app
+  shows a recovery screen instead of crashing. Retry is non-destructive; resetting local storage is
+  a separate, explicitly confirmed destructive action.
+
+## Backups
+
+Backups are created from **Settings → Data management** as a `.ccb` file:
+
+* PBKDF2-HMAC-SHA256 with a fresh 16-byte salt and 120,000 iterations derives the AES-256 key.
+* The payload is JSON encrypted with AES-256-GCM using a fresh 12-byte IV and a 128-bit tag.
+* The file is Base64 and starts with the `CCBK` magic and a version byte.
+* Export requires a passphrase of at least 8 characters.
+* Import restores calendars and events and merges them by event UUID, so re-importing a backup
+  updates existing entries instead of duplicating them.
+* A wrong passphrase is reported inline while the import dialog stays open; the already-picked file
+  can be retried without selecting it again.
+
+The backup is not signed or keyed. GCM authentication detects a wrong passphrase or a corrupted
+archive, and malformed files are rejected before any local data is touched.
+
+## Features
+
+* **Four views:** month grid, week timeline, day timeline and a searchable agenda/list view.
+* **Month grid** with a mini-month/overview tab, holiday markers and compact event chips.
+* **Multi-day events** rendered as continuous span bars across weeks and months.
+* **Direct manipulation:** drag events to another time or day and resize them from the edge in the
+  week and day timelines. Tap an empty time slot to create an event at that moment.
+* **Recurrence:** daily, weekly, monthly and yearly, with an "every N" interval and
+  never / after-count / until-date endings. A single occurrence can be excluded, and editing a
+  recurring event asks whether to change only that event or the whole series.
+* **Multiple calendars:** create, rename, recolour from the suite palette, toggle visibility, and
+  delete a calendar while moving its events to the default one. Each calendar carries its own
+  default reminder lead time.
+* **Local reminders:** per-event reminder override, inheritance from the calendar default, or
+  reminders disabled. Notifications offer **Snooze** and **Done**, and alarms are re-registered
+  after reboot, app update, clock changes and timezone changes. Exact alarms are used where the OS
+  allows them and fall back to inexact scheduling otherwise.
+* **Brazilian holidays, fully offline:** fixed national dates plus Carnaval, Good Friday and Corpus
+  Christi derived from Easter Sunday (Meeus/Jones/Butcher). Official holidays and optional
+  *pontos facultativos* are distinguished, including Dia da Consciência Negra from 2024 onward.
+  Holidays can be shown or hidden.
+* **Search, filter and sort:** search event titles, filter by state (Active / Draft / Archived) with
+  horizontally scrollable chips, and sort by creation, next occurrence or recurrence frequency via
+  a compact dropdown pill.
+* **Batch actions:** tick events with the row checkbox, then archive or delete several at once with
+  an undo snackbar. The compose button hides while a selection is active.
+* **Settings:** Master PIN, fingerprint unlock, auto-relock, week-start day, encrypted backup
+  export/import and a runtime English / Brazilian Portuguese switch in the navigation drawer.
+* **Localized UI:** every string, notification and error is available in English and pt-BR.
+* Shared Cyzer design language: dark obsidian surfaces, neon-green accent `#2EFC54`, rounded
+  shapes, motion and a monospace wordmark.
+
+## Project structure
+
+```
+app/src/main/java/com/cyzer/cyzercalendar/
+  CyzerCalendarApp.kt              Application startup, SQLCipher load, storage + reminders
+  MainActivity.kt                  Compose host, lock gate, storage recovery, navigation transitions
+  data/
+    holiday/BrazilianHolidayEngine.kt   Offline Brazilian holiday computation
+    io/EncryptedBackup.kt               .ccb export/import (PBKDF2 + AES-GCM)
+    local/db/                           Room database, migrations, storage state
+    local/entity/                       Event, calendar and holiday entities
+    local/dao/CalendarDao.kt            Queries for events, calendars and holidays
+    recurrence/RecurrenceEngine.kt      Occurrence expansion and multi-day spans
+    security/                           Keystore passphrase, PIN lock, lock settings
+  notifications/                   AlarmManager scheduling, WorkManager roll-forward, receivers
+  ui/
+    components/                    Wordmark, header, checkbox
+    screens/calendar/              Month / week / day / list views, editor, drawer, view model
+    screens/lock/                  PIN and biometric unlock
+    screens/settings/              Security, regional, backup and PIN dialogs
+    theme/                         Cyzer palette, shapes and typography
+app/src/test/java/com/cyzer/cyzercalendar/
+  RecurrenceEngineTest.kt          Daily/weekly intervals, count and until endings
+  EasterTest.kt                    Easter, Carnaval, Corpus Christi, facultativo rules
+  OccurrenceIndexTest.kt           Multi-day spans across week boundaries
+  CalendarVisibilityTest.kt        Calendar visibility and default fallback
+  SettingsViewModelTest.kt         Lock state and safe degradation on a corrupt store
+```
+
+## Requirements
+
+* JDK 17 or newer (verified with JDK 21)
+* Android SDK with `compileSdk 37` and platform 37 installed
+* `minSdk 24` · `targetSdk 37`
+* The bundled Gradle wrapper (Gradle 9.4.1)
+
+## Building
+
+```bash
+cd CyzerCalendar
+./gradlew assembleDebug      # debug build
+./gradlew assembleRelease    # release build
+```
+
+Release signing is optional; provide your own keystore through the standard Android signing setup.
+The current release build is not minified.
+
+## Testing
+
+```bash
+./gradlew test
+```
+
+The 23 host-side tests cover recurrence expansion (intervals, count/until endings, unbounded
+series), multi-day span indexing, the Brazilian holiday engine (Easter-derived dates, facultativo
+classification, the 2024 Consciência Negra change) and lock/settings state persistence including
+graceful behaviour when the encrypted preference store is unreadable.
+
+## Maintainer
+
+Developed and maintained by **Cyzer**.
+
+* Website: [cyzer.com.br](https://cyzer.com.br)
+
+## License
+
+Mozilla Public License 2.0 (MPL-2.0).
