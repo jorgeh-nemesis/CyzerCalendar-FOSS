@@ -133,6 +133,14 @@ series), multi-day span indexing, the Brazilian holiday engine (Easter-derived d
 classification, the 2024 Consciência Negra change) and lock/settings state persistence including
 graceful behaviour when the encrypted preference store is unreadable.
 
+## Icons
+
+The **Cyzer Suite Icons** source SVGs for this app live in
+[`assets/cyzer-suite-icons/`](assets/cyzer-suite-icons/):
+
+* `cyzer-calendar-dark.svg` — dark variant used by the launcher icons
+* `cyzer-calendar-transparent.svg` — transparent-background variant
+
 ## Maintainer
 
 Developed and maintained by **Cyzer**.
