@@ -4,7 +4,7 @@ An offline-first Android calendar and agenda built with Kotlin and Jetpack Compo
 
 Cyzer Calendar keeps events, calendars and reminders in a local encrypted database. There is no account, no sync, no cloud and no telemetry. Every recurrence and holiday is computed on-device.
 
-Current version: **1.0** (versionCode 1) · Android 7.0+ (`minSdk 24`) · `targetSdk 37`.
+Current version: **1.0.0** (versionCode 1) · Android 7.0+ (`minSdk 24`) · `targetSdk 37`.
 
 ## Key Security Properties
 
@@ -119,7 +119,8 @@ cd CyzerCalendar
 ./gradlew assembleRelease    # release build
 ```
 
-Release signing is optional; provide your own keystore through the standard Android signing setup.
+Release builds are signed with the Cyzer suite key. See
+[`RELEASE.md`](RELEASE.md) for the maintainer procedure.
 The current release build is not minified.
 
 ## Testing
@@ -140,6 +141,33 @@ The **Cyzer Suite Icons** source SVGs for this app live in
 
 * `cyzer-calendar-dark.svg` — dark variant used by the launcher icons
 * `cyzer-calendar-transparent.svg` — transparent-background variant
+
+## Download
+
+The latest signed APK is published on GitHub Releases:
+
+* [Cyzer Calendar v1.0.0](https://github.com/jorgeh-nemesis/CyzerCalendar-FOSS/releases/latest)
+* Asset: `CyzerCalendar-v1.0.0.apk`
+
+Cyzer Calendar requires Android 7.0 or newer (`minSdk 24`). If you previously
+installed a debug build, uninstall it before installing the release APK;
+debug and release builds use different signing keys.
+
+## Verifying the APK
+
+Each release includes `SHA256SUMS.txt` and is signed with the Cyzer suite
+release key. Its certificate fingerprint is:
+
+`57:AD:4C:6E:22:75:2E:D4:99:CF:37:D5:AD:FF:8F:06:6F:90:08:68:AE:EE:FF:94:3B:A2:34:87:5F:B2:0A:5C`
+
+Verify a download:
+
+```bash
+sha256sum -c SHA256SUMS.txt
+apksigner verify --print-certs CyzerCalendar-v1.0.0.apk
+```
+
+The certificate digest printed by `apksigner` must match the fingerprint above.
 
 ## Maintainer
 
