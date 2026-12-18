@@ -61,6 +61,7 @@ object EncryptedBackup {
     private const val PBKDF2_ITERATIONS = 120_000
     private const val SALT_SIZE = 16
     private const val IV_SIZE = 12
+    private const val HEADER_SIZE = 5 + SALT_SIZE + IV_SIZE
     private const val MAGIC = "CCBK"
 
     fun export(backup: BackupDto, passphrase: CharArray): String {
@@ -86,13 +87,7 @@ object EncryptedBackup {
     fun import(encoded: String, passphrase: CharArray): BackupDto {
         val data = runCatching { Base64.decode(encoded, Base64.DEFAULT) }
             .getOrElse { throw IllegalArgumentException("Not a valid backup file", it) }
-        if (data.size < 5 + SALT_SIZE + IV_SIZE) {
-            throw IllegalArgumentException("Not a valid backup file")
-        }
-        val magic = String(data.copyOfRange(0, 4), Charsets.UTF_8)
-        if (magic != MAGIC) throw IllegalArgumentException("Not a valid backup file")
-
-        // val version = data[4]
+        validateHeader(data)
         val salt = data.copyOfRange(5, 5 + SALT_SIZE)
         val iv = data.copyOfRange(5 + SALT_SIZE, 5 + SALT_SIZE + IV_SIZE)
         val ciphertext = data.copyOfRange(5 + SALT_SIZE + IV_SIZE, data.size)
@@ -115,6 +110,18 @@ object EncryptedBackup {
         } catch (e: Exception) {
             throw IllegalArgumentException("Corrupted backup file", e)
         }
+    }
+
+    /** Validates the magic, length and version byte before any key derivation is attempted. */
+    internal fun validateHeader(data: ByteArray) {
+        if (data.size < HEADER_SIZE) {
+            throw IllegalArgumentException("Not a valid backup file")
+        }
+        val magic = String(data.copyOfRange(0, 4), Charsets.UTF_8)
+        if (magic != MAGIC) throw IllegalArgumentException("Not a valid backup file")
+
+        val version = data[4].toInt() and 0xFF
+        if (version != 1) throw IllegalArgumentException("Unsupported backup version")
     }
 
     private fun deriveKey(passphrase: CharArray, salt: ByteArray): SecretKeySpec {

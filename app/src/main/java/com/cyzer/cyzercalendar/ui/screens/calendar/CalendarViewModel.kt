@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.room.withTransaction
 import com.cyzer.cyzercalendar.R
 import com.cyzer.cyzercalendar.data.io.*
 import com.cyzer.cyzercalendar.data.local.db.CyzerCalendarDatabase
@@ -357,36 +358,38 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     suspend fun importData(encoded: String, passphrase: CharArray, merge: Boolean) {
         val backup = EncryptedBackup.import(encoded, passphrase)
         withContext(Dispatchers.IO) {
-            if (!merge) {
-                dao.deleteByIds(allMasterEvents.value.map { it.id })
-            }
-            
-            // Map old calendar IDs to new ones if necessary, but here we just upsert
-            backup.calendars.forEach {
-                dao.upsertCalendar(
-                    CalendarEntity(
-                        it.id, it.name, it.colorHex, it.isVisible, it.isDefault,
-                        it.reminderMinutes
+            db.withTransaction {
+                if (!merge) {
+                    dao.deleteByIds(allMasterEvents.value.map { it.id })
+                }
+
+                // Map old calendar IDs to new ones if necessary, but here we just upsert
+                backup.calendars.forEach {
+                    dao.upsertCalendar(
+                        CalendarEntity(
+                            it.id, it.name, it.colorHex, it.isVisible, it.isDefault,
+                            it.reminderMinutes
+                        )
                     )
-                )
-            }
-            
-            backup.events.forEach { dto ->
-                val existing = dao.getEventByUuid(dto.uuid)
-                val ev = EventEntity(
-                    id = existing?.id ?: 0L,
-                    title = dto.title, description = dto.description,
-                    startEpochDay = dto.startEpochDay, startMinuteOfDay = dto.startMinuteOfDay,
-                    endMinuteOfDay = dto.endMinuteOfDay, isAllDay = dto.isAllDay,
-                    spanDays = dto.spanDays, recurrence = dto.recurrence,
-                    recurrenceInterval = dto.recurrenceInterval, recurrenceEndType = dto.recurrenceEndType,
-                    recurrenceEndCount = dto.recurrenceEndCount, recurrenceEndEpochDay = dto.recurrenceEndEpochDay,
-                    calendarId = dto.calendarId, energyLevel = dto.energyLevel, state = dto.state,
-                    exceptionEpochDays = dto.exceptionEpochDays,
-                    uuid = dto.uuid,
-                    reminderMinutes = dto.reminderMinutes
-                )
-                if (existing != null) dao.updateEvent(ev) else dao.insertEvent(ev)
+                }
+
+                backup.events.forEach { dto ->
+                    val existing = dao.getEventByUuid(dto.uuid)
+                    val ev = EventEntity(
+                        id = existing?.id ?: 0L,
+                        title = dto.title, description = dto.description,
+                        startEpochDay = dto.startEpochDay, startMinuteOfDay = dto.startMinuteOfDay,
+                        endMinuteOfDay = dto.endMinuteOfDay, isAllDay = dto.isAllDay,
+                        spanDays = dto.spanDays, recurrence = dto.recurrence,
+                        recurrenceInterval = dto.recurrenceInterval, recurrenceEndType = dto.recurrenceEndType,
+                        recurrenceEndCount = dto.recurrenceEndCount, recurrenceEndEpochDay = dto.recurrenceEndEpochDay,
+                        calendarId = dto.calendarId, energyLevel = dto.energyLevel, state = dto.state,
+                        exceptionEpochDays = dto.exceptionEpochDays,
+                        uuid = dto.uuid,
+                        reminderMinutes = dto.reminderMinutes
+                    )
+                    if (existing != null) dao.updateEvent(ev) else dao.insertEvent(ev)
+                }
             }
             runCatching { ReminderScheduler.reconcile(app) }
             Unit

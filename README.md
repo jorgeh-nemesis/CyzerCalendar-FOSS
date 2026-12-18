@@ -21,6 +21,10 @@ Current version: **1.0.0** (versionCode 1) · Android 7.0+ (`minSdk 24`) · `tar
 * **Brute-force resistance:** five failed PIN attempts trigger a persisted 60-second lockout that
   survives process death. A successful unlock resets the counter.
 * **Auto-relock:** optionally locks again as soon as the app leaves the foreground.
+* **Lock fallback:** if `EncryptedSharedPreferences` cannot be opened, the lock uses a private
+  local preferences file instead; the PIN remains a BCrypt hash, never plaintext.
+* **Screen capture (limitation):** `FLAG_SECURE` is not enabled in v1.0.0; it is planned for a
+  future release.
 * **Backup exclusion:** Android auto-backup is disabled (`allowBackup=false`). The only backups
   are explicit, passphrase-encrypted archives created by the user.
 * **Recoverable startup:** if the encrypted database or its Keystore key cannot be opened, the app
@@ -129,10 +133,14 @@ The current release build is not minified.
 ./gradlew test
 ```
 
-The 23 host-side tests cover recurrence expansion (intervals, count/until endings, unbounded
+The 27 host-side tests cover recurrence expansion (intervals, count/until endings, unbounded
 series), multi-day span indexing, the Brazilian holiday engine (Easter-derived dates, facultativo
-classification, the 2024 Consciência Negra change) and lock/settings state persistence including
-graceful behaviour when the encrypted preference store is unreadable.
+classification, the 2024 Consciência Negra change), calendar visibility and default-calendar
+fallback, lock/settings state persistence and graceful degradation when the preference store
+throws, and `.ccb` backup header validation (magic, minimum length and version).
+`ExampleUnitTest` is a basic arithmetic smoke test. Six instrumentation tests under
+`app/src/androidTest` cover the app package context, `LockManager` and `CalendarViewModel`
+view-model helpers, and require a connected device or emulator.
 
 ## Icons
 
