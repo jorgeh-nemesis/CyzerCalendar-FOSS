@@ -8,8 +8,10 @@ Current version: **1.1.0** (versionCode 2) · Android 7.0+ (`minSdk 24`) · `tar
 
 ## Key Security Properties
 
-* **No network access:** `android.permission.INTERNET` is never declared. The app declares only
-  notification, boot, biometric and exact-alarm permissions.
+* **No network access:** `android.permission.INTERNET` is never declared. The app itself declares
+  only notification, boot, biometric (including the legacy fingerprint permission) and
+  exact-alarm permissions. WorkManager adds `WAKE_LOCK`, `FOREGROUND_SERVICE` and
+  `ACCESS_NETWORK_STATE` to the merged release manifest; none of them grants network access.
 * **Encryption at rest:** events, calendars and holidays live in a SQLCipher database. The database
   passphrase is a random 32-byte value generated with `SecureRandom`.
 * **Key wrapping:** the database passphrase is stored in `EncryptedSharedPreferences`
