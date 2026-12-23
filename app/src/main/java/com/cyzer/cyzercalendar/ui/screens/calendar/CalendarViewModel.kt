@@ -30,6 +30,13 @@ import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.ceil
 
+fun shiftedPeriodDate(date: LocalDate, mode: CalendarMode, step: Int): LocalDate = when (mode) {
+    CalendarMode.MONTH -> date.plusMonths(step.toLong())
+    CalendarMode.WEEK -> date.plusWeeks(step.toLong())
+    CalendarMode.DAY -> date.plusDays(step.toLong())
+    CalendarMode.LIST -> date
+}
+
 /** Offset (0..6) of [date] from the start of its grid week, given a configurable [weekStart]. */
 fun weekOffsetOf(date: LocalDate, weekStart: DayOfWeek): Int =
     (date.dayOfWeek.value - weekStart.value + 7) % 7
@@ -239,15 +246,22 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         selectedDate.value = LocalDate.now()
     }
 
-    fun previousMonth() {
-        focusedDate.value = focusedDate.value.minusMonths(1)
-        selectedDate.value = null
+    /** Shared by the prev/next buttons and horizontal grid swipes. */
+    fun navigatePeriod(step: Int) {
+        if (step == 0) return
+        val currentMode = mode.value
+        if (currentMode == CalendarMode.LIST) return
+        focusedDate.value = shiftedPeriodDate(focusedDate.value, currentMode, step)
+        if (currentMode == CalendarMode.MONTH) selectedDate.value = null
     }
 
-    fun nextMonth() {
-        focusedDate.value = focusedDate.value.plusMonths(1)
-        selectedDate.value = null
-    }
+    fun previousPeriod() = navigatePeriod(-1)
+
+    fun nextPeriod() = navigatePeriod(1)
+
+    fun previousMonth() = navigatePeriod(-1)
+
+    fun nextMonth() = navigatePeriod(1)
 
     // --- Write operations ---------------------------------------------------------------
     // These are suspend functions that return Result so dialogs/actions can keep the UI open and

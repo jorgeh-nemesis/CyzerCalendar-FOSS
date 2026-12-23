@@ -41,7 +41,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -345,7 +344,7 @@ private fun MonthDayCell(
                         fontSize = 11.sp,
                         lineHeight = 11.sp,
                         fontWeight = if (isToday || isSelected || holiday != null) FontWeight.Bold else FontWeight.SemiBold,
-                        fontFamily = FontFamily.Monospace
+                        fontFamily = JetBrainsMonoFontFamily
                     )
                 }
                 if (holiday != null) {
@@ -356,7 +355,7 @@ private fun MonthDayCell(
                         fontSize = 8.sp,
                         lineHeight = 8.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace
+                        fontFamily = InterFontFamily
                     )
                 }
             }
@@ -386,7 +385,7 @@ private fun MonthDayCell(
                         color = TextSecondary,
                         fontSize = 8.sp,
                         lineHeight = 9.sp,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = JetBrainsMonoFontFamily,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1
                     )
@@ -423,7 +422,7 @@ private fun MonthEventChip(
             color = foreground,
             fontSize = 8.sp,
             lineHeight = 9.sp,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = InterFontFamily,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -462,7 +461,7 @@ private fun MonthSpanBar(
             color = foreground,
             fontSize = 8.sp,
             lineHeight = 9.sp,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -488,6 +487,10 @@ fun MonthOverviewList(
     onEventClick: (EventOccurrence) -> Unit,
     onHolidayClick: (LocalDate) -> Unit,
     onCreateEvent: () -> Unit,
+    swipeState: PeriodSwipeState,
+    periodKey: Any?,
+    onSwipePrevious: () -> Unit,
+    onSwipeNext: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val holidayItems = remember(grid) {
@@ -563,106 +566,116 @@ fun MonthOverviewList(
             modifier = Modifier.padding(vertical = 8.dp)
         )
 
-        if (holidayItems.isEmpty() && events.isEmpty()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Box(
+        PeriodSwipeContainer(
+            state = swipeState,
+            periodKey = periodKey,
+            onPrevious = onSwipePrevious,
+            onNext = onSwipeNext,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            if (holidayItems.isEmpty() && events.isEmpty()) {
+                Column(
                     modifier = Modifier
-                        .size(64.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(CyzerColors.SurfaceHighlight),
-                    contentAlignment = Alignment.Center
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.DateRange,
-                        contentDescription = null,
-                        tint = CyzerColors.TextMuted,
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = stringResource(R.string.no_events_month),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = CyzerColors.TextPrimary
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = stringResource(R.string.no_events_month_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = CyzerColors.TextMuted,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(18.dp))
-                Button(
-                    onClick = onCreateEvent,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = CyzerColors.Accent,
-                        contentColor = Color.Black
-                    )
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(CyzerColors.SurfaceHighlight),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.DateRange,
+                            contentDescription = null,
+                            tint = CyzerColors.TextMuted,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = stringResource(R.string.create_event),
-                        color = Color.Black,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold
+                        text = stringResource(R.string.no_events_month),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = CyzerColors.TextPrimary
                     )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.no_events_month_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = CyzerColors.TextMuted,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(18.dp))
+                    Button(
+                        onClick = onCreateEvent,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CyzerColors.Accent,
+                            contentColor = Color.Black
+                        )
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.create_event),
+                            color = Color.Black,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                items(
-                    items = holidayItems,
-                    key = { item -> "holiday-${item.second.date}" }
-                ) { (dayNumber, holiday) ->
-                    EventAgendaCard(
-                        dayNumber = dayNumber,
-                        title = if (isEnglish) holiday.nameEn else holiday.namePt,
-                        timeLabel = null,
-                        tagText = if (holiday.isFacultativo) {
-                            stringResource(R.string.holiday_optional)
-                        } else {
-                            stringResource(R.string.holiday)
-                        },
-                        accentColor = AccentAmber,
-                        onClick = { onHolidayClick(LocalDate.parse(holiday.date)) },
-                        highlightQuery = searchQuery,
-                        modifier = Modifier.animateItem()
-                    )
-                }
-                items(
-                    items = events,
-                    key = { occurrence -> "event-${occurrence.event.id}-${occurrence.date.toEpochDay()}" }
-                ) { occurrence ->
-                    val color = calendarColors[occurrence.event.calendarId]?.let { Color(it) } ?: AccentGreen
-                    EventAgendaCard(
-                        dayNumber = occurrence.date.dayOfMonth,
-                        title = occurrence.event.title,
-                        timeLabel = if (occurrence.event.isAllDay) stringResource(R.string.all_day)
-                        else String.format(
-                            Locale.ROOT,
-                            "%02d:%02d",
-                            occurrence.event.startMinuteOfDay / 60,
-                            occurrence.event.startMinuteOfDay % 60
-                        ),
-                        tagText = calendarNames[occurrence.event.calendarId] ?: stringResource(R.string.personal),
-                        accentColor = color,
-                        onClick = { onEventClick(occurrence) },
-                        highlightQuery = searchQuery,
-                        modifier = Modifier.animateItem()
-                    )
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    items(
+                        items = holidayItems,
+                        key = { item -> "holiday-${item.second.date}" }
+                    ) { (dayNumber, holiday) ->
+                        EventAgendaCard(
+                            dayNumber = dayNumber,
+                            title = if (isEnglish) holiday.nameEn else holiday.namePt,
+                            timeLabel = null,
+                            tagText = if (holiday.isFacultativo) {
+                                stringResource(R.string.holiday_optional)
+                            } else {
+                                stringResource(R.string.holiday)
+                            },
+                            accentColor = AccentAmber,
+                            onClick = { onHolidayClick(LocalDate.parse(holiday.date)) },
+                            highlightQuery = searchQuery,
+                            modifier = Modifier.animateItem()
+                        )
+                    }
+                    items(
+                        items = events,
+                        key = { occurrence -> "event-${occurrence.event.id}-${occurrence.date.toEpochDay()}" }
+                    ) { occurrence ->
+                        val color = calendarColors[occurrence.event.calendarId]?.let { Color(it) } ?: AccentGreen
+                        EventAgendaCard(
+                            dayNumber = occurrence.date.dayOfMonth,
+                            title = occurrence.event.title,
+                            timeLabel = if (occurrence.event.isAllDay) stringResource(R.string.all_day)
+                            else String.format(
+                                Locale.ROOT,
+                                "%02d:%02d",
+                                occurrence.event.startMinuteOfDay / 60,
+                                occurrence.event.startMinuteOfDay % 60
+                            ),
+                            tagText = calendarNames[occurrence.event.calendarId] ?: stringResource(R.string.personal),
+                            accentColor = color,
+                            onClick = { onEventClick(occurrence) },
+                            highlightQuery = searchQuery,
+                            modifier = Modifier.animateItem()
+                        )
+                    }
                 }
             }
         }

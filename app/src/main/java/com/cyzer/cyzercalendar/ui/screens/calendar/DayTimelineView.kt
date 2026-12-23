@@ -1,7 +1,7 @@
 package com.cyzer.cyzercalendar.ui.screens.calendar
 
 import androidx.compose.foundation.*
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -21,7 +21,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -56,7 +55,7 @@ private fun DaySubHeader(date: LocalDate, isToday: Boolean, isEnglish: Boolean) 
             text = fullDateLabel(date, isEnglish),
             color = CyzerColors.TextPrimary,
             fontSize = 13.sp,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Bold
         )
         if (isToday) {
@@ -71,7 +70,7 @@ private fun DaySubHeader(date: LocalDate, isToday: Boolean, isEnglish: Boolean) 
                     text = stringResource(R.string.today_label),
                     color = NeonTimeLine,
                     fontSize = 9.5.sp,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = JetBrainsMonoFontFamily,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.5.sp
                 )
@@ -223,7 +222,7 @@ fun DayTimelineView(
                     text = String.format(Locale.US, "%02d:00", i),
                     color = CyzerColors.TextMuted,
                     fontSize = 10.5.sp,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = JetBrainsMonoFontFamily,
                     modifier = Modifier
                         .padding(start = 10.dp)
                         .offset(y = HourHeight * i - 7.dp)
@@ -280,7 +279,7 @@ fun DayTimelineView(
                                 role = Role.Button
                             }
                             .pointerInput(block.occurrence) {
-                                detectDragGestures(
+                                detectVerticalDragGestures(
                                     onDragStart = { isDragging = true },
                                     onDragEnd = {
                                         isDragging = false
@@ -292,9 +291,9 @@ fun DayTimelineView(
                                         offsetPx = 0f
                                     },
                                     onDragCancel = { isDragging = false; offsetPx = 0f },
-                                    onDrag = { change, dragAmount ->
+                                    onVerticalDrag = { change, dragAmount ->
                                         change.consume()
-                                        offsetPx += dragAmount.y
+                                        offsetPx += dragAmount
                                     }
                                 )
                             }
@@ -319,7 +318,7 @@ fun DayTimelineView(
                                     .height(12.dp)
                                     .align(Alignment.BottomCenter)
                                     .pointerInput(block.occurrence) {
-                                        detectDragGestures(
+                                        detectVerticalDragGestures(
                                             onDragStart = { isResizing = true },
                                             onDragEnd = {
                                                 isResizing = false
@@ -333,9 +332,9 @@ fun DayTimelineView(
                                                 heightDeltaPx = 0f
                                             },
                                             onDragCancel = { isResizing = false; heightDeltaPx = 0f },
-                                            onDrag = { change, dragAmount ->
+                                            onVerticalDrag = { change, dragAmount ->
                                                 change.consume()
-                                                heightDeltaPx += dragAmount.y
+                                                heightDeltaPx += dragAmount
                                             }
                                         )
                                     },

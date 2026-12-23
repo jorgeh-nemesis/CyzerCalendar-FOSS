@@ -4,8 +4,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -46,7 +46,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,6 +70,7 @@ fun CalendarScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+    val swipeState = rememberPeriodSwipeState()
 
     val mode by viewModel.mode.collectAsState()
     val focusedDate by viewModel.focusedDate.collectAsState()
@@ -86,6 +86,9 @@ fun CalendarScreen(
     val searchStr by viewModel.searchQuery.collectAsState()
     val selectedDate by viewModel.selectedDate.collectAsState()
     val weekStartDay by viewModel.weekStartDay.collectAsState()
+
+    // Changes once the content of the new period is ready, so slides never reveal stale content.
+    val periodKey: Any = if (mode == CalendarMode.MONTH) monthGrid else focusedDate
 
     var editingEvent by remember { mutableStateOf<EventEntity?>(null) }
     var selectedOccurrenceDate by remember { mutableStateOf<LocalDate?>(null) }
@@ -203,22 +206,17 @@ fun CalendarScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = {
-                        when (mode) {
-                            CalendarMode.MONTH -> viewModel.previousMonth()
-                            CalendarMode.WEEK -> viewModel.focusedDate.value = focusedDate.minusWeeks(1)
-                            CalendarMode.DAY -> viewModel.focusedDate.value = focusedDate.minusDays(1)
-                            else -> viewModel.previousMonth()
-                        }
-                    }) {
+                    IconButton(onClick = { swipeState.navigate(-1) { viewModel.previousPeriod() } }) {
                         Icon(Icons.Default.ChevronLeft, contentDescription = previousLabel, tint = AccentGreen)
                     }
 
                     AnimatedContent(
                         targetState = monthLabel,
                         transitionSpec = {
-                            (fadeIn(tween(180)) + scaleIn(tween(180), initialScale = 0.96f)) togetherWith
-                                (fadeOut(tween(120)) + scaleOut(tween(120), targetScale = 0.96f))
+                            // Slide with the swipe: forward moves the label left, back moves it right.
+                            val dir = swipeState.direction
+                            (fadeIn(tween(220)) + slideInHorizontally(tween(260)) { width -> dir * width / 4 }) togetherWith
+                                (fadeOut(tween(140)) + slideOutHorizontally(tween(200)) { width -> -dir * width / 4 })
                         },
                         modifier = Modifier.weight(1f),
                         label = "monthLabel"
@@ -234,14 +232,7 @@ fun CalendarScreen(
                         )
                     }
 
-                    IconButton(onClick = {
-                        when (mode) {
-                            CalendarMode.MONTH -> viewModel.nextMonth()
-                            CalendarMode.WEEK -> viewModel.focusedDate.value = focusedDate.plusWeeks(1)
-                            CalendarMode.DAY -> viewModel.focusedDate.value = focusedDate.plusDays(1)
-                            else -> viewModel.nextMonth()
-                        }
-                    }) {
+                    IconButton(onClick = { swipeState.navigate(1) { viewModel.nextPeriod() } }) {
                         Icon(Icons.Default.ChevronRight, contentDescription = nextLabel, tint = AccentGreen)
                     }
 
@@ -299,6 +290,13 @@ fun CalendarScreen(
                                 }
                             }
                             Spacer(modifier = Modifier.height(4.dp))
+                            PeriodSwipeContainer(
+                                state = swipeState,
+                                periodKey = periodKey,
+                                onPrevious = { viewModel.previousPeriod() },
+                                onNext = { viewModel.nextPeriod() },
+                                modifier = Modifier.weight(1f)
+                            ) {
                             MonthGridView(
                                 grid = monthGrid,
                                 calendarColors = calendarColors,
@@ -318,8 +316,9 @@ fun CalendarScreen(
                                     selectedOccurrenceDate = occurrence.date
                                     showDialog = true
                                 },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.fillMaxSize()
                             )
+                            }
                         }
 
                         MonthLayout.OVERVIEW -> {
@@ -349,6 +348,10 @@ fun CalendarScreen(
                                     monthLayout = MonthLayout.GRID
                                 },
                                 onCreateEvent = { openNewEvent(focusedDate) },
+                                swipeState = swipeState,
+                                periodKey = periodKey,
+                                onSwipePrevious = { viewModel.previousPeriod() },
+                                onSwipeNext = { viewModel.nextPeriod() },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -356,7 +359,11 @@ fun CalendarScreen(
                 }
 
                 CalendarMode.WEEK -> {
-                    Box(
+                    PeriodSwipeContainer(
+                        state = swipeState,
+                        periodKey = periodKey,
+                        onPrevious = { viewModel.previousPeriod() },
+                        onNext = { viewModel.nextPeriod() },
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(RoundedCornerShape(20.dp))
@@ -405,7 +412,11 @@ fun CalendarScreen(
                 }
 
                 CalendarMode.DAY -> {
-                    Box(
+                    PeriodSwipeContainer(
+                        state = swipeState,
+                        periodKey = periodKey,
+                        onPrevious = { viewModel.previousPeriod() },
+                        onNext = { viewModel.nextPeriod() },
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(RoundedCornerShape(20.dp))
