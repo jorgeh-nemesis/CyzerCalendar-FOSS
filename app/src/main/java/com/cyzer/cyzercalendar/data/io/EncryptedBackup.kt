@@ -64,29 +64,35 @@ object EncryptedBackup {
     private const val HEADER_SIZE = 5 + SALT_SIZE + IV_SIZE
     private const val MAGIC = "CCBK"
 
-    fun export(backup: BackupDto, passphrase: CharArray): String {
-        val json = Json.encodeToString(backup)
-        val salt = ByteArray(SALT_SIZE).apply { SecureRandom().nextBytes(this) }
-        val iv = ByteArray(IV_SIZE).apply { SecureRandom().nextBytes(this) }
-        
-        val key = deriveKey(passphrase, salt)
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(128, iv))
-        
-        val ciphertext = cipher.doFinal(json.toByteArray(Charsets.UTF_8))
-        
-        val combined = MAGIC.toByteArray(Charsets.UTF_8) + 
-                       byteArrayOf(1) + // version
-                       salt + 
-                       iv + 
-                       ciphertext
-        
-        return Base64.encodeToString(combined, Base64.DEFAULT)
-    }
+    fun export(backup: BackupDto, passphrase: CharArray): String =
+        Base64.encodeToString(encryptBytes(backup, passphrase), Base64.DEFAULT)
 
     fun import(encoded: String, passphrase: CharArray): BackupDto {
         val data = runCatching { Base64.decode(encoded, Base64.DEFAULT) }
             .getOrElse { throw IllegalArgumentException("Not a valid backup file", it) }
+        return decryptBytes(data, passphrase)
+    }
+
+    /** Binary `.ccb` envelope: CCBK + version + salt + IV + AES-GCM ciphertext. */
+    internal fun encryptBytes(backup: BackupDto, passphrase: CharArray): ByteArray {
+        val json = Json.encodeToString(backup)
+        val salt = ByteArray(SALT_SIZE).apply { SecureRandom().nextBytes(this) }
+        val iv = ByteArray(IV_SIZE).apply { SecureRandom().nextBytes(this) }
+
+        val key = deriveKey(passphrase, salt)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(128, iv))
+
+        val ciphertext = cipher.doFinal(json.toByteArray(Charsets.UTF_8))
+
+        return MAGIC.toByteArray(Charsets.UTF_8) +
+                byteArrayOf(1) + // version
+                salt +
+                iv +
+                ciphertext
+    }
+
+    internal fun decryptBytes(data: ByteArray, passphrase: CharArray): BackupDto {
         validateHeader(data)
         val salt = data.copyOfRange(5, 5 + SALT_SIZE)
         val iv = data.copyOfRange(5 + SALT_SIZE, 5 + SALT_SIZE + IV_SIZE)
