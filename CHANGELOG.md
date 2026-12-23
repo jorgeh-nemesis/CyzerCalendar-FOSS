@@ -6,12 +6,32 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-23
+
+### Added
+
+- Animated period navigation: month, overview, week and day content now follows the finger on
+  horizontal swipes, commits on a 28% drag or a fling with a slide-out / spring slide-in, and
+  springs back otherwise. The prev/next buttons share the same slide and the month label slides in
+  the swipe direction. Animations honour the system animation scale.
+- Bundled Inter and JetBrains Mono typography (SIL OFL 1.1) per Cyzer identity v3.0.
+- `FLAG_SECURE` in release builds: content is hidden from screenshots, screen recordings and the
+  recents thumbnail.
+- Round-trip and period-navigation unit tests (34 host-side tests in total).
+
+### Changed
+
+- Release builds are now minified and resource-shrunk with R8.
+- The navigation drawer opens only from the menu button, so horizontal swipes are reserved for
+  period navigation; tapping beside the open drawer closes it.
+- Week and day event move/resize use vertical-only drag detection so horizontal swipes pass through.
+- `.ccb` encryption is split into byte-level helpers; the file format is unchanged.
+
 ### Fixed
 
 - `.ccb` import now validates the format version byte and runs the calendar/event merge in a
   single Room transaction.
-- README now documents `FLAG_SECURE` as a v1.0.0 limitation planned for a future release, and test
-  documentation now matches the 27 host-side tests plus 6 instrumentation tests.
+- Test documentation now matches the host-side and instrumentation test suites.
 - Removed unreferenced sample backup XML files.
 
 ## [1.0.0] - 2026-12-15

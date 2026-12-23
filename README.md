@@ -4,7 +4,7 @@ An offline-first Android calendar and agenda built with Kotlin and Jetpack Compo
 
 Cyzer Calendar keeps events, calendars and reminders in a local encrypted database. There is no account, no sync, no cloud and no telemetry. Every recurrence and holiday is computed on-device.
 
-Current version: **1.0.0** (versionCode 1) · Android 7.0+ (`minSdk 24`) · `targetSdk 37`.
+Current version: **1.1.0** (versionCode 2) · Android 7.0+ (`minSdk 24`) · `targetSdk 37`.
 
 ## Key Security Properties
 
@@ -23,8 +23,8 @@ Current version: **1.0.0** (versionCode 1) · Android 7.0+ (`minSdk 24`) · `tar
 * **Auto-relock:** optionally locks again as soon as the app leaves the foreground.
 * **Lock fallback:** if `EncryptedSharedPreferences` cannot be opened, the lock uses a private
   local preferences file instead; the PIN remains a BCrypt hash, never plaintext.
-* **Screen capture (limitation):** `FLAG_SECURE` is not enabled in v1.0.0; it is planned for a
-  future release.
+* **Screen capture:** release builds set `FLAG_SECURE`, which hides content from screenshots,
+  screen recordings and the recents thumbnail. Debug builds leave it off for development.
 * **Backup exclusion:** Android auto-backup is disabled (`allowBackup=false`). The only backups
   are explicit, passphrase-encrypted archives created by the user.
 * **Recoverable startup:** if the encrypted database or its Keystore key cannot be opened, the app
@@ -51,6 +51,10 @@ archive, and malformed files are rejected before any local data is touched.
 
 * **Four views:** month grid, week timeline, day timeline and a searchable agenda/list view.
 * **Month grid** with a mini-month/overview tab, holiday markers and compact event chips.
+* **Fluid period navigation:** swipe horizontally on the month, overview, week and day views. The
+  content follows your finger, then either slides out and the next period eases in with a soft
+  spring, or springs back. A drag past about 28% of the width or a quick fling commits. The prev/next
+  buttons use the same slide, and animations follow the system animation-scale setting.
 * **Multi-day events** rendered as continuous span bars across weeks and months.
 * **Direct manipulation:** drag events to another time or day and resize them from the edge in the
   week and day timelines. Tap an empty time slot to create an event at that moment.
@@ -77,7 +81,7 @@ archive, and malformed files are rejected before any local data is touched.
   export/import and a runtime English / Brazilian Portuguese switch in the navigation drawer.
 * **Localized UI:** every string, notification and error is available in English and pt-BR.
 * Shared Cyzer design language: dark obsidian surfaces, neon-green accent `#2EFC54`, rounded
-  shapes, motion and a monospace wordmark.
+  shapes, motion, bundled Inter and JetBrains Mono typography (SIL OFL 1.1) and a monospace wordmark.
 
 ## Project structure
 
@@ -96,16 +100,19 @@ app/src/main/java/com/cyzer/cyzercalendar/
   notifications/                   AlarmManager scheduling, WorkManager roll-forward, receivers
   ui/
     components/                    Wordmark, header, checkbox
-    screens/calendar/              Month / week / day / list views, editor, drawer, view model
+    screens/calendar/              Month / week / day / list views, editor, drawer, view model,
+                                   PeriodSwipe.kt (finger-following period navigation)
     screens/lock/                  PIN and biometric unlock
     screens/settings/              Security, regional, backup and PIN dialogs
-    theme/                         Cyzer palette, shapes and typography
+    theme/                         Cyzer palette, shapes and bundled typography
 app/src/test/java/com/cyzer/cyzercalendar/
   RecurrenceEngineTest.kt          Daily/weekly intervals, count and until endings
   EasterTest.kt                    Easter, Carnaval, Corpus Christi, facultativo rules
   OccurrenceIndexTest.kt           Multi-day spans across week boundaries
   CalendarVisibilityTest.kt        Calendar visibility and default fallback
   SettingsViewModelTest.kt         Lock state and safe degradation on a corrupt store
+  EncryptedBackupRoundTripTest.kt  .ccb encrypt/decrypt round trip and tamper detection
+  PeriodNavigationTest.kt          Month/week/day period stepping and month-end clamping
 ```
 
 ## Requirements
@@ -125,7 +132,7 @@ cd CyzerCalendar
 
 Release builds are signed with the Cyzer suite key. See
 [`RELEASE.md`](RELEASE.md) for the maintainer procedure.
-The current release build is not minified.
+Release builds are minified and resource-shrunk with R8 (`proguard-rules.pro` keeps the backup DTOs and serializers).
 
 ## Testing
 
@@ -133,11 +140,12 @@ The current release build is not minified.
 ./gradlew test
 ```
 
-The 27 host-side tests cover recurrence expansion (intervals, count/until endings, unbounded
+The 34 host-side tests cover recurrence expansion (intervals, count/until endings, unbounded
 series), multi-day span indexing, the Brazilian holiday engine (Easter-derived dates, facultativo
 classification, the 2024 Consciência Negra change), calendar visibility and default-calendar
 fallback, lock/settings state persistence and graceful degradation when the preference store
-throws, and `.ccb` backup header validation (magic, minimum length and version).
+throws, `.ccb` backup header validation (magic, minimum length and version) and encrypt/decrypt round
+trips, and period navigation stepping.
 `ExampleUnitTest` is a basic arithmetic smoke test. Six instrumentation tests under
 `app/src/androidTest` cover the app package context, `LockManager` and `CalendarViewModel`
 view-model helpers, and require a connected device or emulator.
@@ -154,8 +162,8 @@ The **Cyzer Suite Icons** source SVGs for this app live in
 
 The latest signed APK is published on GitHub Releases:
 
-* [Cyzer Calendar v1.0.0](https://github.com/jorgeh-nemesis/CyzerCalendar-FOSS/releases/latest)
-* Asset: `CyzerCalendar-v1.0.0.apk`
+* [Cyzer Calendar v1.1.0](https://github.com/jorgeh-nemesis/CyzerCalendar-FOSS/releases/latest)
+* Asset: `CyzerCalendar-v1.1.0.apk`
 
 Cyzer Calendar requires Android 7.0 or newer (`minSdk 24`). If you previously
 installed a debug build, uninstall it before installing the release APK;
@@ -172,7 +180,7 @@ Verify a download:
 
 ```bash
 sha256sum -c SHA256SUMS.txt
-apksigner verify --print-certs CyzerCalendar-v1.0.0.apk
+apksigner verify --print-certs CyzerCalendar-v1.1.0.apk
 ```
 
 The certificate digest printed by `apksigner` must match the fingerprint above.
