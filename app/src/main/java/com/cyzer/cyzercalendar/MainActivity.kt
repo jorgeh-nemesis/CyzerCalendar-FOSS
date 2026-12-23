@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -21,6 +22,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,10 +35,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -62,6 +64,7 @@ import com.cyzer.cyzercalendar.ui.theme.AccentGreen
 import com.cyzer.cyzercalendar.ui.theme.BackgroundCanvas
 import com.cyzer.cyzercalendar.ui.theme.CyzerCalendarTheme
 import com.cyzer.cyzercalendar.ui.theme.CyzerColors
+import com.cyzer.cyzercalendar.ui.theme.JetBrainsMonoFontFamily
 import com.cyzer.cyzercalendar.ui.theme.StructuralBorder
 import com.cyzer.cyzercalendar.ui.theme.SurfaceContainer
 import com.cyzer.cyzercalendar.ui.theme.TextPrimary
@@ -73,6 +76,11 @@ import java.util.Locale
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Official release builds hide content from screenshots, screen recordings and the
+        // recents thumbnail. Debug builds leave FLAG_SECURE off for development and UI testing.
+        if (!BuildConfig.DEBUG) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
@@ -181,16 +189,36 @@ private fun AppContent() {
 
             ModalNavigationDrawer(
                 drawerState = drawerState,
+                // The drawer opens only via the top-left menu button; horizontal swipes are
+                // reserved for navigating the day/week/month grids.
+                gesturesEnabled = false,
                 drawerContent = {
-                    ModalDrawerSheet(
-                        drawerContainerColor = CyzerColors.Surface,
-                        drawerContentColor = CyzerColors.TextPrimary,
-                        drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
-                    ) {
-                        NavigationDrawerContent(
-                            viewModel = calendarViewModel,
-                            onNavigateToSettings = { navController.navigate("settings") },
-                            onCloseDrawer = { scope.launch { drawerState.close() } }
+                    // Span the whole screen so the transparent area right of the sheet is
+                    // part of the drawer layer and can act as a tap-to-close scrim. The sheet
+                    // itself stays 288.dp wide (NavigationDrawerContent's panel width).
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        ModalDrawerSheet(
+                            drawerState = drawerState,
+                            modifier = Modifier
+                                .width(288.dp)
+                                .fillMaxHeight(),
+                            drawerContainerColor = CyzerColors.Surface,
+                            drawerContentColor = CyzerColors.TextPrimary,
+                            drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
+                        ) {
+                            NavigationDrawerContent(
+                                viewModel = calendarViewModel,
+                                onNavigateToSettings = { navController.navigate("settings") },
+                                onCloseDrawer = { scope.launch { drawerState.close() } }
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .pointerInput(Unit) {
+                                    detectTapGestures { scope.launch { drawerState.close() } }
+                                }
                         )
                     }
                 }
@@ -296,7 +324,7 @@ private fun StorageRecoveryScreen(reason: String?) {
                 Text(
                     text = reason,
                     color = AccentAmber,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = JetBrainsMonoFontFamily,
                     fontSize = 10.5.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
