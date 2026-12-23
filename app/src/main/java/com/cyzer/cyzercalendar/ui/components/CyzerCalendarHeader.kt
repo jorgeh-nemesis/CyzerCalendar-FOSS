@@ -5,13 +5,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.cyzer.cyzercalendar.ui.theme.CyzerColors
+import com.cyzer.cyzercalendar.ui.theme.JetBrainsMonoFontFamily
 
 /**
  * Suite wordmark: "Cyzer" in the accent, "Calendar" in soft white.
@@ -47,7 +47,7 @@ fun CyzerCalendarHeader(
         },
         modifier = modifier,
         fontSize = fontSize,
-        fontFamily = FontFamily.Monospace,
+        fontFamily = JetBrainsMonoFontFamily,
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Ellipsis

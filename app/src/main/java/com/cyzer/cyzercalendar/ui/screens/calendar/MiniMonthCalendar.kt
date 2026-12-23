@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -70,7 +69,7 @@ fun MiniMonthCalendar(
                 text = monthYearLabel(displayMonth, isEnglish),
                 color = CyzerColors.TextPrimary,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = JetBrainsMonoFontFamily,
                 fontWeight = FontWeight.Bold
             )
             IconButton(onClick = onNextMonth, modifier = Modifier.size(30.dp)) {
@@ -142,7 +141,7 @@ fun MiniMonthCalendar(
                                     else -> CyzerColors.TextPrimary
                                 },
                                 fontSize = 9.5.sp,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = JetBrainsMonoFontFamily,
                                 fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal
                             )
                         }

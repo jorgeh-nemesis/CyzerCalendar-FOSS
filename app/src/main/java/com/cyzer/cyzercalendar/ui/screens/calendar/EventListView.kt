@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -323,7 +322,7 @@ fun EventListView(
                     stringResource(R.string.selected_count, selectedIds.size),
                     color = CyzerColors.TextPrimary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = JetBrainsMonoFontFamily,
                     fontWeight = FontWeight.SemiBold
                 )
                 Row {
@@ -437,7 +436,7 @@ private fun EventListRow(
                     recurrenceDescription(event, isEn),
                     color = AccentGreen,
                     fontSize = 10.5.sp,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = InterFontFamily,
                     maxLines = 1
                 )
             }
@@ -447,7 +446,7 @@ private fun EventListRow(
                 else stringResource(R.string.no_upcoming),
                 color = CyzerColors.TextMuted,
                 fontSize = 10.sp,
-                fontFamily = FontFamily.Monospace
+                fontFamily = JetBrainsMonoFontFamily
             )
         }
         if (selectionActive) {

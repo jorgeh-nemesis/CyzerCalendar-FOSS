@@ -29,7 +29,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -235,7 +234,7 @@ fun EventDialog(
                             text = dateLabel,
                             color = CyzerColors.TextPrimary,
                             fontSize = 13.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = JetBrainsMonoFontFamily,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             softWrap = false
@@ -266,7 +265,7 @@ fun EventDialog(
                             "$spanDays $dayWord",
                             color = CyzerColors.TextPrimary,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = JetBrainsMonoFontFamily,
                             fontWeight = FontWeight.SemiBold
                         )
                         TextButton(
@@ -315,7 +314,7 @@ fun EventDialog(
                     ) {
                         Text(
                             reminderLabel,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = InterFontFamily,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -367,7 +366,7 @@ fun EventDialog(
                         text = recurrenceDescription(tempEntity, isEnglish),
                         color = AccentGreen,
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = InterFontFamily,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f)
                     )
@@ -657,7 +656,7 @@ private fun TimeChip(label: String, minutes: Int, onClick: () -> Unit, modifier:
             Text(
                 text = String.format(java.util.Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60),
                 color = CyzerColors.TextPrimary,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = JetBrainsMonoFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 19.sp
             )
@@ -800,7 +799,7 @@ fun RecurrenceSubEditor(
                     "$interval",
                     color = CyzerColors.TextPrimary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = JetBrainsMonoFontFamily,
                     fontWeight = FontWeight.SemiBold
                 )
                 TextButton(
@@ -854,7 +853,7 @@ fun RecurrenceSubEditor(
                                 "$endCount",
                                 color = CyzerColors.TextPrimary,
                                 fontSize = 11.sp,
-                                fontFamily = FontFamily.Monospace
+                                fontFamily = JetBrainsMonoFontFamily
                             )
                             TextButton(onClick = { onEndCount(endCount + 1) }) {
                                 Text("+", color = AccentGreen, fontSize = 15.sp)
@@ -870,7 +869,7 @@ fun RecurrenceSubEditor(
                                 d.format(DateTimeFormatter.ISO_LOCAL_DATE),
                                 color = CyzerColors.TextPrimary,
                                 fontSize = 11.sp,
-                                fontFamily = FontFamily.Monospace
+                                fontFamily = JetBrainsMonoFontFamily
                             )
                             TextButton(onClick = { onUntil(d.plusMonths(1).toEpochDay()) }) {
                                 Text("›", color = AccentGreen, fontSize = 15.sp)

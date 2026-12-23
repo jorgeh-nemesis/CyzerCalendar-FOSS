@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -233,7 +232,7 @@ fun LockScreen(
                         .heightIn(min = 58.dp),
                     textStyle = MaterialTheme.typography.titleMedium.copy(
                         color = CyzerColors.TextPrimary,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = JetBrainsMonoFontFamily,
                         letterSpacing = 6.sp
                     ),
                     colors = OutlinedTextFieldDefaults.colors(

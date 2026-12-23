@@ -9,10 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cyzer.cyzercalendar.ui.theme.InterFontFamily
 import java.util.Locale
 
 /**
@@ -30,7 +30,7 @@ fun MatrixTag(
         text = text.uppercase(Locale.ROOT),
         color = color,
         fontSize = 9.5.sp,
-        fontFamily = FontFamily.Monospace,
+        fontFamily = InterFontFamily,
         fontWeight = FontWeight.Bold,
         letterSpacing = 0.6.sp,
         modifier = modifier

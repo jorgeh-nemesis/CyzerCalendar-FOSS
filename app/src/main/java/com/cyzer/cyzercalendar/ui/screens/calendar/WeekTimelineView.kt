@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -123,7 +122,7 @@ fun WeekTimelineView(
                         text = date.dayOfMonth.toString(),
                         color = if (isToday) AccentGreen else CyzerColors.TextPrimary,
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = JetBrainsMonoFontFamily,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -218,7 +217,7 @@ fun WeekTimelineView(
                     text = String.format(Locale.US, "%02d", i),
                     color = CyzerColors.TextMuted,
                     fontSize = 10.5.sp,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = JetBrainsMonoFontFamily,
                     modifier = Modifier
                         .padding(start = 10.dp)
                         .offset(y = HourHeight * i - 7.dp)
