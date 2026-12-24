@@ -6,6 +6,12 @@ Cyzer Calendar keeps events, calendars and reminders in a local encrypted databa
 
 Current version: **1.1.0** (versionCode 2) · Android 7.0+ (`minSdk 24`) · `targetSdk 37`.
 
+## Screenshots
+
+| Month grid with holidays and colour-coded events, behind a Master PIN or fingerprint | Searchable agenda with filters and batch actions, plus multiple colour-coded calendars |
+| --- | --- |
+| ![Cyzer Calendar month grid with event chips and holiday markers, next to the Master PIN and fingerprint unlock screen](assets/screenshots/cyzer-calendar-month-unlock.png) | ![Cyzer Calendar agenda list with state filters, sorting and batch selection, next to the calendars drawer with Brazilian holidays](assets/screenshots/cyzer-calendar-agenda-calendars.png) |
+
 ## Key Security Properties
 
 * **No network access:** `android.permission.INTERNET` is never declared. The app itself declares
