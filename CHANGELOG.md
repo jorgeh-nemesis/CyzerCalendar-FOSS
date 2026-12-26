@@ -4,7 +4,28 @@ All notable changes to Cyzer Calendar are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-26
+
+### Added
+
+- Cyzer Signal visual refresh: brand green `#00CF6A` replaces the old palette, and becomes the
+  default event colour and the first calendar preset.
+- Grain-free dark glass surfaces on the month grid, overview, week and day containers, event rows,
+  settings cards, the lock screen card and the navigation drawer, with a static ambient obsidian
+  backdrop behind every screen.
+- Dialogs, dropdowns and menus blur the content behind them on Android 12+ and draw over a frosted
+  glass panel with a sheen and crisp hairline border. Older devices keep flat, solid surfaces.
+- Secondary controls inside glass panels use layered translucent fills and borders.
+
+### Changed
+
+- Faster period navigation: a swipe commits at 18% of the width (was 28%) or on a fling of
+  450 dp/s (was 700 dp/s), the slide-out and month-label transitions are shorter, and the incoming
+  period settles with a stiffer spring.
+- Fast, consecutive swipes chain across periods: a new drag takes over from a settling slide
+  instead of being ignored, and a decisive fling commits on velocity alone.
+- "Today" and the month/week/day/list selector stay flat with the standard outline, so the
+  floating glass panels and the glass dropdowns stay distinct.
 
 ## [1.1.0] - 2026-12-23
 

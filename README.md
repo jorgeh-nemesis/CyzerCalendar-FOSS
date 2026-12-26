@@ -4,7 +4,7 @@ An offline-first Android calendar and agenda built with Kotlin and Jetpack Compo
 
 Cyzer Calendar keeps events, calendars and reminders in a local encrypted database. There is no account, no sync, no cloud and no telemetry. Every recurrence and holiday is computed on-device.
 
-Current version: **1.1.0** (versionCode 2) · Android 7.0+ (`minSdk 24`) · `targetSdk 37`.
+Current version: **1.2.0** (versionCode 3) · Android 7.0+ (`minSdk 24`) · `targetSdk 37`.
 
 ## Screenshots
 
@@ -170,8 +170,8 @@ The **Cyzer Suite Icons** source SVGs for this app live in
 
 The latest signed APK is published on GitHub Releases:
 
-* [Cyzer Calendar v1.1.0](https://github.com/jorgeh-nemesis/CyzerCalendar-FOSS/releases/latest)
-* Asset: `CyzerCalendar-v1.1.0.apk`
+* [Cyzer Calendar v1.2.0](https://github.com/jorgeh-nemesis/CyzerCalendar-FOSS/releases/latest)
+* Asset: `CyzerCalendar-v1.2.0.apk`
 
 Cyzer Calendar requires Android 7.0 or newer (`minSdk 24`). If you previously
 installed a debug build, uninstall it before installing the release APK;
@@ -188,7 +188,7 @@ Verify a download:
 
 ```bash
 sha256sum -c SHA256SUMS.txt
-apksigner verify --print-certs CyzerCalendar-v1.1.0.apk
+apksigner verify --print-certs CyzerCalendar-v1.2.0.apk
 ```
 
 The certificate digest printed by `apksigner` must match the fingerprint above.
