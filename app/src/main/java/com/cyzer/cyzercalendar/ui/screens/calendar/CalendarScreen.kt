@@ -1,5 +1,11 @@
 package com.cyzer.cyzercalendar.ui.screens.calendar
 
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -86,6 +92,7 @@ fun CalendarScreen(
     val searchStr by viewModel.searchQuery.collectAsState()
     val selectedDate by viewModel.selectedDate.collectAsState()
     val weekStartDay by viewModel.weekStartDay.collectAsState()
+    val hazeState = rememberHazeState()
 
     // Changes once the content of the new period is ready, so slides never reveal stale content.
     val periodKey: Any = if (mode == CalendarMode.MONTH) monthGrid else focusedDate
@@ -142,8 +149,19 @@ fun CalendarScreen(
             SnackbarHost(snackbarHostState) { data ->
                 Snackbar(
                     snackbarData = data,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .hazeEffect(
+                            state = hazeState,
+                            style = HazeStyle(
+                                backgroundColor = CyzerColors.GlassCardFill,
+                                blurRadius = 22.dp,
+                                tint = HazeTint(CyzerColors.Background.copy(alpha = 0.4f))
+                            )
+                        )
+                        .border(1.dp, CyzerColors.GlassLayerBorder, RoundedCornerShape(14.dp)),
                     shape = RoundedCornerShape(14.dp),
-                    containerColor = CyzerColors.SurfaceHighlight,
+                    containerColor = Color.Transparent,
                     contentColor = CyzerColors.TextPrimary,
                     actionColor = CyzerColors.Accent
                 )
@@ -151,6 +169,14 @@ fun CalendarScreen(
         },
         topBar = {
             TopAppBar(
+                modifier = Modifier.hazeEffect(
+                    state = hazeState,
+                    style = HazeStyle(
+                        backgroundColor = CyzerColors.GlassCardFill,
+                        blurRadius = 24.dp,
+                        tint = HazeTint(CyzerColors.Background.copy(alpha = 0.4f))
+                    )
+                ),
                 title = { CyzerCalendarHeader(fontSize = 19.sp) },
                 navigationIcon = {
                     IconButton(onClick = onOpenDrawer) {
@@ -198,6 +224,7 @@ fun CalendarScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp, vertical = 2.dp)
+                .hazeSource(hazeState)
         ) {
             if (mode != CalendarMode.LIST) {
                 val previousLabel = stringResource(R.string.previous)

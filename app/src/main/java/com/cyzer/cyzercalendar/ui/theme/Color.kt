@@ -41,6 +41,9 @@ object CyzerColors {
     // Blurred variants are used when real backdrop blur is live (Android 12+); older
     // devices get flat solid surfaces instead.
     val GlassCardFill          = Color(0xD00D0D10)
+    // Airier card fill for surfaces that sit directly on the ambient canvas (Settings):
+    // lets the faint signal glow bleed through so the sheen and hairline read as glass.
+    val GlassCardFillAiry      = Color(0xA60D0D10)
     val GlassCardSelected      = Color(0xCF121E18)
     val GlassSheetFill         = Color(0xD80C0C0F)
     val GlassCardFillBlurred   = Color(0x990A0A0D)
@@ -51,6 +54,12 @@ object CyzerColors {
     val GlassLayerBorder       = Color(0x1FFFFFFF)
     val AmbientGlow            = Color(0x1A00CF6A)
     val AmbientGlowSoft        = Color(0x0F00CF6A)
+    // Lock-screen blooms: slightly denser than the ambient glows so the Haze blur on
+    // the unlock card has a visible frosted edge to diffuse.
+    val LockBloomPrimary       = Color(0x3800CF6A)
+    val LockBloomPrimarySoft   = Color(0x1A00CF6A)
+    val LockBloomSecondary     = Color(0x2E06B051)
+    val LockBloomSecondarySoft = Color(0x1406B051)
 }
 
 /** Default colour for newly seeded/preset calendars. Stored as packed ARGB. */

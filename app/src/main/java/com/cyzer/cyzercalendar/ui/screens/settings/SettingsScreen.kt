@@ -44,6 +44,12 @@ import com.cyzer.cyzercalendar.data.io.IncorrectPassphraseException
 import com.cyzer.cyzercalendar.R
 import com.cyzer.cyzercalendar.ui.screens.calendar.CalendarViewModel
 import com.cyzer.cyzercalendar.ui.theme.*
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -65,6 +71,11 @@ fun SettingsScreen(
     val autoRelock by calendarViewModel.autoRelockEnabled.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val glassEnabled = rememberGlassEnabled()
+    val settingsHazeState = rememberHazeState()
+    // Separate state for the cards: they frost the soft ambient blooms painted behind
+    // the screen so they read as frosted glass rather than flat plastic sheen.
+    val cardHazeState = rememberHazeState()
 
     val biometricAvailable = remember(context) {
         runCatching {
@@ -175,14 +186,41 @@ fun SettingsScreen(
             SnackbarHost(snackbarHostState) { data ->
                 Snackbar(
                     snackbarData = data,
+                    modifier = if (glassEnabled) {
+                        Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .hazeEffect(
+                                state = settingsHazeState,
+                                style = HazeStyle(
+                                    backgroundColor = CyzerColors.GlassCardFill,
+                                    blurRadius = 22.dp,
+                                    tint = HazeTint(CyzerColors.Background.copy(alpha = 0.4f))
+                                )
+                            )
+                            .border(1.dp, CyzerColors.GlassLayerBorder, RoundedCornerShape(14.dp))
+                    } else {
+                        Modifier
+                    },
                     shape = RoundedCornerShape(14.dp),
-                    containerColor = CyzerColors.SurfaceHighlight,
+                    containerColor = if (glassEnabled) Color.Transparent else CyzerColors.SurfaceHighlight,
                     contentColor = CyzerColors.TextPrimary
                 )
             }
         },
         topBar = {
             TopAppBar(
+                modifier = if (glassEnabled) {
+                    Modifier.hazeEffect(
+                        state = settingsHazeState,
+                        style = HazeStyle(
+                            backgroundColor = CyzerColors.GlassCardFill,
+                            blurRadius = 24.dp,
+                            tint = HazeTint(CyzerColors.Background.copy(alpha = 0.45f))
+                        )
+                    )
+                } else {
+                    Modifier
+                },
                 title = {
                     Text(
                         stringResource(R.string.settings),
@@ -204,17 +242,28 @@ fun SettingsScreen(
         },
         containerColor = Color.Transparent
     ) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize()) {
+            // Backdrop captured by the cards' Haze: obsidian canvas + soft signal blooms.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(if (glassEnabled) Modifier.hazeSource(cardHazeState) else Modifier)
+                    .cyzerLockAmbientBackground()
+            )
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .then(if (glassEnabled) Modifier.hazeSource(settingsHazeState) else Modifier)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 4.dp),
+                .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            // Content scrolls under the frosted top bar; the spacer keeps the first
+            // section clear of it at rest.
+            Spacer(Modifier.height(innerPadding.calculateTopPadding() + 4.dp))
             SettingsSectionTitle(stringResource(R.string.security))
 
-            SettingsCard {
+            SettingsCard(hazeState = cardHazeState) {
                 SettingSwitchRow(
                     title = stringResource(R.string.master_pin),
                     subtitle = if (lockEnabled) stringResource(R.string.pin_enabled_desc)
@@ -295,7 +344,7 @@ fun SettingsScreen(
 
             SettingsSectionTitle(stringResource(R.string.regional))
 
-            SettingsCard {
+            SettingsCard(hazeState = cardHazeState) {
                 Text(
                     stringResource(R.string.week_starts_on),
                     style = MaterialTheme.typography.bodyLarge,
@@ -328,7 +377,7 @@ fun SettingsScreen(
 
             SettingsSectionTitle(stringResource(R.string.data_management))
 
-            SettingsCard {
+            SettingsCard(hazeState = cardHazeState) {
                 DataActionRow(
                     icon = Icons.Default.Save,
                     title = stringResource(R.string.export_backup),
@@ -364,6 +413,8 @@ fun SettingsScreen(
                 color = CyzerColors.TextMuted,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
             )
+            Spacer(Modifier.height(innerPadding.calculateBottomPadding() + 16.dp))
+        }
         }
     }
 
@@ -584,12 +635,32 @@ private fun SettingsSectionTitle(text: String) {
 }
 
 @Composable
-private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier = Modifier
+private fun SettingsCard(
+    hazeState: HazeState,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val glassEnabled = rememberGlassEnabled()
+    val shape = RoundedCornerShape(20.dp)
+    val cardModifier = if (glassEnabled) {
+        Modifier
             .fillMaxWidth()
-            .cyzerGlass(RoundedCornerShape(20.dp), CyzerColors.GlassCardFill)
-            .padding(16.dp),
+            .clip(shape)
+            .hazeEffect(
+                state = hazeState,
+                style = HazeStyle(
+                    backgroundColor = CyzerColors.GlassCardFillAiry,
+                    blurRadius = 20.dp,
+                    tint = HazeTint(CyzerColors.Background.copy(alpha = 0.35f))
+                )
+            )
+            .cyzerGlass(shape, Color.Transparent)
+    } else {
+        Modifier
+            .fillMaxWidth()
+            .cyzerGlass(shape, CyzerColors.GlassCardFillAiry)
+    }
+    Column(
+        modifier = cardModifier.padding(16.dp),
         content = content
     )
 }

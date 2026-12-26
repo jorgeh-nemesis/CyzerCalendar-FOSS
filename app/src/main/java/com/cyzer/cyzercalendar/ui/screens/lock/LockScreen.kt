@@ -39,6 +39,11 @@ import androidx.fragment.app.FragmentActivity
 import com.cyzer.cyzercalendar.R
 import com.cyzer.cyzercalendar.ui.components.CyzerCalendarHeader
 import com.cyzer.cyzercalendar.ui.theme.*
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlin.math.ceil
 
 @Composable
@@ -170,15 +175,39 @@ fun LockScreen(
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .imePadding()
-    ) {
+    val glassEnabled = rememberGlassEnabled()
+    val lockHazeState = rememberHazeState()
+    val cardShape = RoundedCornerShape(26.dp)
+    val cardModifier = if (glassEnabled) {
+        Modifier
+            .clip(cardShape)
+            .hazeEffect(
+                state = lockHazeState,
+                style = HazeStyle(
+                    backgroundColor = CyzerColors.GlassSheetFillBlurred,
+                    blurRadius = 32.dp,
+                    tint = HazeTint(CyzerColors.Background.copy(alpha = 0.35f))
+                )
+            )
+            .cyzerGlass(cardShape, Color.Transparent)
+    } else {
+        Modifier.cyzerGlass(cardShape, CyzerColors.GlassCardFill)
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Backdrop captured by Haze: obsidian canvas + soft signal blooms behind the card.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (glassEnabled) Modifier.hazeSource(lockHazeState) else Modifier)
+                .cyzerLockAmbientBackground()
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .imePadding()
                 .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -186,7 +215,7 @@ fun LockScreen(
           Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .cyzerGlass(RoundedCornerShape(26.dp), CyzerColors.GlassCardFill)
+                .then(cardModifier)
                 .padding(horizontal = 22.dp, vertical = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally
           ) {

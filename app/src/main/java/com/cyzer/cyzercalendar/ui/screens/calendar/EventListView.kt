@@ -46,6 +46,11 @@ import com.cyzer.cyzercalendar.R
 import com.cyzer.cyzercalendar.data.local.entity.EventEntity
 import com.cyzer.cyzercalendar.data.recurrence.RecurrenceEngine
 import com.cyzer.cyzercalendar.ui.theme.*
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
 import java.time.LocalDate
 
 @Composable
@@ -61,6 +66,7 @@ fun EventListView(
     onSelectionActiveChange: (Boolean) -> Unit = {}
 ) {
     var selectedIds by remember { mutableStateOf(setOf<Long>()) }
+    val listHazeState = rememberHazeState()
     var searchQuery by remember { mutableStateOf("") }
     var searchExpanded by remember { mutableStateOf(false) }
     var filterStates by remember { mutableStateOf(setOf("ACTIVE")) }
@@ -266,56 +272,73 @@ fun EventListView(
                 }
             }
         } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                // Keeps the last row reachable above the FAB / selection bar.
-                contentPadding = PaddingValues(bottom = 96.dp)
-            ) {
-                items(filtered, key = { it.id }) { ev ->
-                    val selected = selectedIds.contains(ev.id)
-                    val color = Color(calendarColors[ev.calendarId] ?: DefaultEventColor)
-                    val next = remember(ev) {
-                        RecurrenceEngine.expand(listOf(ev), today, today.plusYears(1)).firstOrNull()?.date
-                    }
-
-                    EventListRow(
-                        event = ev,
-                        color = color,
-                        selected = selected,
-                        selectionActive = selectedIds.isNotEmpty(),
-                        searchQuery = searchQuery,
-                        isEn = isEn,
-                        calendarName = calendarNames[ev.calendarId] ?: stringResource(R.string.personal),
-                        nextDate = next,
-                        onClick = {
-                            if (selectedIds.isNotEmpty()) {
-                                selectedIds = if (selected) selectedIds - ev.id else selectedIds + ev.id
-                            } else {
-                                onEventClick(ev)
-                            }
-                        },
-                        onSelectClick = { selectedIds = setOf(ev.id) },
-                        modifier = Modifier.animateItem()
-                    )
-                }
-            }
-        }
-
-        AnimatedVisibility(
-            visible = selectedIds.isNotEmpty(),
-            enter = fadeIn(tween(160)) + expandVertically(tween(180)),
-            exit = fadeOut(tween(120)) + shrinkVertically(tween(160))
-        ) {
-            Row(
+            Box(
                 modifier = Modifier
+                    .weight(1f)
                     .fillMaxWidth()
-                    .padding(top = 10.dp)
-                    .cyzerGlass(RoundedCornerShape(14.dp), CyzerColors.GlassCardFill)
-                    .padding(horizontal = 14.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
             ) {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .hazeSource(listHazeState),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    // Keeps the last row reachable above the FAB / selection bar.
+                    contentPadding = PaddingValues(bottom = 96.dp)
+                ) {
+                    items(filtered, key = { it.id }) { ev ->
+                        val selected = selectedIds.contains(ev.id)
+                        val color = Color(calendarColors[ev.calendarId] ?: DefaultEventColor)
+                        val next = remember(ev) {
+                            RecurrenceEngine.expand(listOf(ev), today, today.plusYears(1)).firstOrNull()?.date
+                        }
+
+                        EventListRow(
+                            event = ev,
+                            color = color,
+                            selected = selected,
+                            selectionActive = selectedIds.isNotEmpty(),
+                            searchQuery = searchQuery,
+                            isEn = isEn,
+                            calendarName = calendarNames[ev.calendarId] ?: stringResource(R.string.personal),
+                            nextDate = next,
+                            onClick = {
+                                if (selectedIds.isNotEmpty()) {
+                                    selectedIds = if (selected) selectedIds - ev.id else selectedIds + ev.id
+                                } else {
+                                    onEventClick(ev)
+                                }
+                            },
+                            onSelectClick = { selectedIds = setOf(ev.id) },
+                            modifier = Modifier.animateItem()
+                        )
+                    }
+                }
+
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = selectedIds.isNotEmpty(),
+                    enter = fadeIn(tween(160)) + expandVertically(tween(180)),
+                    exit = fadeOut(tween(120)) + shrinkVertically(tween(160)),
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .hazeEffect(
+                                state = listHazeState,
+                                style = HazeStyle(
+                                    backgroundColor = CyzerColors.GlassCardFill,
+                                    blurRadius = 22.dp,
+                                    tint = HazeTint(CyzerColors.Background.copy(alpha = 0.45f))
+                                )
+                            )
+                            .border(1.dp, CyzerColors.GlassLayerBorder, RoundedCornerShape(14.dp))
+                            .padding(horizontal = 14.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                 Text(
                     stringResource(R.string.selected_count, selectedIds.size),
                     color = CyzerColors.TextPrimary,
@@ -356,6 +379,8 @@ fun EventListView(
                             fontSize = 11.5.sp
                         )
                     }
+                }
+            }
                 }
             }
         }

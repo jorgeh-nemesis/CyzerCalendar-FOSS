@@ -4,6 +4,11 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.SystemBarStyle
@@ -206,6 +211,7 @@ private fun AppContent() {
         } else {
             val navController = rememberNavController()
             val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+            val hazeState = rememberHazeState()
             val scope = rememberCoroutineScope()
             // Activity-scoped (never nav-entry-scoped) so the Android Application is
             // always present when the LockManager is built.
@@ -231,7 +237,15 @@ private fun AppContent() {
                             modifier = Modifier
                                 .width(288.dp)
                                 .fillMaxHeight()
-                                .cyzerGlass(drawerShape, CyzerColors.GlassSheetFill),
+                                .hazeEffect(
+                                    state = hazeState,
+                                    style = HazeStyle(
+                                        backgroundColor = CyzerColors.GlassSheetFill,
+                                        blurRadius = 25.dp,
+                                        tint = HazeTint(CyzerColors.Background.copy(alpha = 0.5f))
+                                    )
+                                )
+                                .border(1.dp, CyzerColors.GlassLayerBorder, drawerShape),
                             drawerContainerColor = Color.Transparent,
                             drawerContentColor = CyzerColors.TextPrimary,
                             drawerShape = drawerShape
@@ -253,30 +267,36 @@ private fun AppContent() {
                     }
                 }
             ) {
-                NavHost(
-                    navController = navController,
-                    startDestination = "calendar",
-                    enterTransition = {
-                        fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 14 }
-                    },
-                    exitTransition = { fadeOut(tween(150)) },
-                    popEnterTransition = { fadeIn(tween(220)) },
-                    popExitTransition = {
-                        fadeOut(tween(150)) + slideOutHorizontally(tween(220)) { it / 14 }
-                    }
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .hazeSource(hazeState)
                 ) {
-                    composable("calendar") {
-                        CalendarScreen(
-                            onOpenDrawer = { scope.launch { drawerState.open() } },
-                            viewModel = calendarViewModel
-                        )
-                    }
-                    composable("settings") {
-                        SettingsScreen(
-                            onBack = { navController.popBackStack() },
-                            viewModel = settingsViewModel,
-                            calendarViewModel = calendarViewModel
-                        )
+                    NavHost(
+                        navController = navController,
+                        startDestination = "calendar",
+                        enterTransition = {
+                            fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 14 }
+                        },
+                        exitTransition = { fadeOut(tween(150)) },
+                        popEnterTransition = { fadeIn(tween(220)) },
+                        popExitTransition = {
+                            fadeOut(tween(150)) + slideOutHorizontally(tween(220)) { it / 14 }
+                        }
+                    ) {
+                        composable("calendar") {
+                            CalendarScreen(
+                                onOpenDrawer = { scope.launch { drawerState.open() } },
+                                viewModel = calendarViewModel
+                            )
+                        }
+                        composable("settings") {
+                            SettingsScreen(
+                                onBack = { navController.popBackStack() },
+                                viewModel = settingsViewModel,
+                                calendarViewModel = calendarViewModel
+                            )
+                        }
                     }
                 }
             }
