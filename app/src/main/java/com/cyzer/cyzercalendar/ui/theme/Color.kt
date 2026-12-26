@@ -17,9 +17,13 @@ object CyzerColors {
     val Outline          = Color(0xFF2B2B31) // hairline borders
     val OutlineStrong    = Color(0xFF5A5A64) // form-control boundaries
 
-    val Accent           = Color(0xFF2EFC54) // suite parity
-    val AccentSoft       = Color(0x1F2EFC54) // selected wash, glow
-    val AccentBorder     = Color(0x502EFC54)
+    // Cyzer brand palette (Identidade Visual v3): Signal is the accent,
+    // Growth is the slightly deeper companion.
+    val Accent           = Color(0xFF00CF6A)
+    val AccentSoft       = Color(0x1F00CF6A) // selected wash, glow
+    val AccentBorder     = Color(0x5000CF6A)
+    val AccentTrack      = Color(0x3000CF6A)
+    val Growth           = Color(0xFF06B051)
 
     val TextPrimary      = Color(0xFFF5F5F7) // soft white, avoids OLED halation
     val TextSecondary    = Color(0xFFB4B4BE)
@@ -32,14 +36,29 @@ object CyzerColors {
 
     /** Live "now" marker — deliberately distinct from the accent and event palette. */
     val NowLine          = Color(0xFFFF5C7A)
+
+    // Dark glass tokens shared with Pass / Gen / Notes, tuned for the obsidian canvas.
+    // Blurred variants are used when real backdrop blur is live (Android 12+); older
+    // devices get flat solid surfaces instead.
+    val GlassCardFill          = Color(0xD00D0D10)
+    val GlassCardSelected      = Color(0xCF121E18)
+    val GlassSheetFill         = Color(0xD80C0C0F)
+    val GlassCardFillBlurred   = Color(0x990A0A0D)
+    val GlassSheetFillBlurred  = Color(0xA809090B)
+    val GlassHighlight         = Color(0x33FFFFFF)
+    // Secondary translucent layers for controls nested inside a glass surface.
+    val GlassLayerFill         = Color(0x12FFFFFF)
+    val GlassLayerBorder       = Color(0x1FFFFFFF)
+    val AmbientGlow            = Color(0x1A00CF6A)
+    val AmbientGlowSoft        = Color(0x0F00CF6A)
 }
 
 /** Default colour for newly seeded/preset calendars. Stored as packed ARGB. */
-const val DefaultEventColor: Long = 0xFF2EFC54L
+const val DefaultEventColor: Long = 0xFF00CF6AL
 
 /** Colour swatches offered when creating or editing a calendar. ARGB packed. */
 val CalendarPresetColors: List<Long> = listOf(
-    0xFF2EFC54L, // accent green
+    0xFF00CF6AL, // signal green
     0xFFFFAA00L, // amber
     0xFF00FFFFL, // cyan
     0xFFFF00FFL, // magenta

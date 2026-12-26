@@ -82,8 +82,8 @@ fun NavigationDrawerContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
-                    .background(CyzerColors.SurfaceElevated)
-                    .border(1.dp, CyzerColors.Outline, RoundedCornerShape(18.dp))
+                    .background(CyzerColors.GlassLayerFill)
+                    .border(1.dp, CyzerColors.GlassLayerBorder, RoundedCornerShape(18.dp))
                     .padding(horizontal = 10.dp, vertical = 10.dp)
             ) {
                 MiniMonthCalendar(
@@ -153,7 +153,7 @@ fun NavigationDrawerContent(
                             },
                             colors = CheckboxDefaults.colors(
                                 checkedColor = calColor,
-                                uncheckedColor = CyzerColors.OutlineStrong
+                                uncheckedColor = CyzerColors.GlassLayerBorder
                             )
                         )
                     }
@@ -169,7 +169,7 @@ fun NavigationDrawerContent(
                             .heightIn(min = 44.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = CyzerColors.SurfaceHighlight,
+                            containerColor = CyzerColors.GlassLayerFill,
                             contentColor = AccentGreen
                         )
                     ) {
@@ -203,7 +203,7 @@ fun NavigationDrawerContent(
                             onCheckedChange = { viewModel.showHolidays.value = it },
                             colors = CheckboxDefaults.colors(
                                 checkedColor = AccentAmber,
-                                uncheckedColor = CyzerColors.OutlineStrong
+                                uncheckedColor = CyzerColors.GlassLayerBorder
                             )
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -344,7 +344,7 @@ fun CalendarEditDialog(
     val reminderLabel = reminderOptions.firstOrNull { it.first == reminder }?.second
         ?: stringResource(R.string.reminder_minutes_before, reminder)
 
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -368,12 +368,12 @@ fun CalendarEditDialog(
                     },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = AccentGreen,
-                        unfocusedBorderColor = CyzerColors.OutlineStrong,
+                        unfocusedBorderColor = CyzerColors.GlassLayerBorder,
                         focusedTextColor = CyzerColors.TextPrimary,
                         unfocusedTextColor = CyzerColors.TextPrimary,
                         cursorColor = AccentGreen,
-                        focusedContainerColor = CyzerColors.Surface,
-                        unfocusedContainerColor = CyzerColors.Surface
+                        focusedContainerColor = CyzerColors.GlassLayerFill,
+                        unfocusedContainerColor = CyzerColors.GlassLayerFill
                     ),
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = CyzerColors.TextPrimary),
                     shape = RoundedCornerShape(14.dp),
@@ -427,9 +427,9 @@ fun CalendarEditDialog(
                             .fillMaxWidth()
                             .heightIn(min = 50.dp),
                         shape = RoundedCornerShape(14.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, CyzerColors.OutlineStrong),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, CyzerColors.GlassLayerBorder),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = CyzerColors.Surface,
+                            containerColor = CyzerColors.GlassLayerFill,
                             contentColor = AccentGreen
                         )
                     ) {
@@ -439,10 +439,9 @@ fun CalendarEditDialog(
                             fontWeight = FontWeight.SemiBold
                         )
                     }
-                    DropdownMenu(
+                    GlassDropdownMenu(
                         expanded = showReminderMenu,
-                        onDismissRequest = { showReminderMenu = false },
-                        modifier = Modifier.background(CyzerColors.SurfaceElevated)
+                        onDismissRequest = { showReminderMenu = false }
                     ) {
                         reminderOptions.forEach { (value, label) ->
                             DropdownMenuItem(
@@ -495,7 +494,7 @@ fun CalendarEditDialog(
     )
 
     if (showDeleteConfirm) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = {
                 Text(

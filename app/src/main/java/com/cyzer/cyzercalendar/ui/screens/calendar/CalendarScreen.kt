@@ -191,7 +191,7 @@ fun CalendarScreen(
                 }
             }
         },
-        containerColor = CyzerColors.Background
+        containerColor = Color.Transparent
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -215,8 +215,8 @@ fun CalendarScreen(
                         transitionSpec = {
                             // Slide with the swipe: forward moves the label left, back moves it right.
                             val dir = swipeState.direction
-                            (fadeIn(tween(220)) + slideInHorizontally(tween(260)) { width -> dir * width / 4 }) togetherWith
-                                (fadeOut(tween(140)) + slideOutHorizontally(tween(200)) { width -> -dir * width / 4 })
+                            (fadeIn(tween(170)) + slideInHorizontally(tween(200)) { width -> dir * width / 4 }) togetherWith
+                                (fadeOut(tween(100)) + slideOutHorizontally(tween(150)) { width -> -dir * width / 4 })
                         },
                         modifier = Modifier.weight(1f),
                         label = "monthLabel"
@@ -366,8 +366,7 @@ fun CalendarScreen(
                         onNext = { viewModel.nextPeriod() },
                         modifier = Modifier
                             .fillMaxSize()
-                            .clip(RoundedCornerShape(20.dp))
-                            .border(1.dp, CyzerColors.Outline, RoundedCornerShape(20.dp))
+                            .cyzerGlass(RoundedCornerShape(20.dp), CyzerColors.GlassCardFill)
                     ) {
                         WeekTimelineView(
                             focusedDate = focusedDate,
@@ -419,8 +418,7 @@ fun CalendarScreen(
                         onNext = { viewModel.nextPeriod() },
                         modifier = Modifier
                             .fillMaxSize()
-                            .clip(RoundedCornerShape(20.dp))
-                            .border(1.dp, CyzerColors.Outline, RoundedCornerShape(20.dp))
+                            .cyzerGlass(RoundedCornerShape(20.dp), CyzerColors.GlassCardFill)
                     ) {
                         DayTimelineView(
                             date = focusedDate,
@@ -719,10 +717,9 @@ private fun ViewModePill(
                 modifier = Modifier.size(16.dp)
             )
         }
-        DropdownMenu(
+        GlassDropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.background(CyzerColors.SurfaceElevated)
+            onDismissRequest = { expanded = false }
         ) {
             options.forEach { (optionMode, icon, labelRes) ->
                 DropdownMenuItem(

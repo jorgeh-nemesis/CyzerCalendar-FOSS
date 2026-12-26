@@ -75,8 +75,8 @@ fun EventAgendaCard(
                 scaleY = scale
             }
             .clip(RoundedCornerShape(14.dp))
-            .background(CyzerColors.SurfaceElevated)
-            .border(1.dp, CyzerColors.Outline, RoundedCornerShape(14.dp))
+            .background(CyzerColors.GlassLayerFill)
+            .border(1.dp, CyzerColors.GlassLayerBorder, RoundedCornerShape(14.dp))
             .semantics {
                 contentDescription = description
                 role = Role.Button

@@ -173,25 +173,23 @@ fun LockScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.radialGradient(
-                    colors = listOf(
-                        CyzerColors.Accent.copy(alpha = 0.10f),
-                        Color.Transparent
-                    ),
-                    radius = 900f
-                )
-            )
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .imePadding()
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 32.dp),
+                .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+          Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .cyzerGlass(RoundedCornerShape(26.dp), CyzerColors.GlassCardFill)
+                .padding(horizontal = 22.dp, vertical = 26.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+          ) {
             CyzerCalendarHeader(fontSize = 24.sp)
             Spacer(modifier = Modifier.height(10.dp))
             Text(
@@ -237,12 +235,12 @@ fun LockScreen(
                     ),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = AccentGreen,
-                        unfocusedBorderColor = CyzerColors.OutlineStrong,
+                        unfocusedBorderColor = CyzerColors.GlassLayerBorder,
                         focusedTextColor = CyzerColors.TextPrimary,
                         unfocusedTextColor = CyzerColors.TextPrimary,
                         cursorColor = AccentGreen,
-                        focusedContainerColor = CyzerColors.Surface,
-                        unfocusedContainerColor = CyzerColors.Surface
+                        focusedContainerColor = CyzerColors.GlassLayerFill,
+                        unfocusedContainerColor = CyzerColors.GlassLayerFill
                     ),
                     shape = RoundedCornerShape(16.dp)
                 )
@@ -307,10 +305,10 @@ fun LockScreen(
                         .fillMaxWidth()
                         .heightIn(min = 52.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(CyzerColors.SurfaceElevated)
+                        .background(CyzerColors.GlassLayerFill)
                         .border(
                             1.dp,
-                            if (state.lockedOut) CyzerColors.Outline else CyzerColors.AccentBorder,
+                            if (state.lockedOut) CyzerColors.GlassLayerBorder else CyzerColors.AccentBorder,
                             RoundedCornerShape(16.dp)
                         )
                         .clickable(enabled = !state.lockedOut) { launchBiometricPrompt() }
@@ -353,6 +351,7 @@ fun LockScreen(
                     )
                 }
             }
+          }
         }
     }
 }

@@ -202,7 +202,7 @@ fun SettingsScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )
         },
-        containerColor = CyzerColors.Background
+        containerColor = Color.Transparent
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -306,8 +306,8 @@ fun SettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
-                        .background(CyzerColors.Surface)
-                        .border(1.dp, CyzerColors.Outline, RoundedCornerShape(14.dp))
+                        .background(CyzerColors.GlassLayerFill)
+                        .border(1.dp, CyzerColors.GlassLayerBorder, RoundedCornerShape(14.dp))
                         .padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
@@ -368,7 +368,7 @@ fun SettingsScreen(
     }
 
     if (showPinDialog) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showPinDialog = false },
             title = {
                 Text(
@@ -449,7 +449,7 @@ fun SettingsScreen(
     }
 
     if (showBackupDialog) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = {
                 if (!importInProgress) {
                     showBackupDialog = false
@@ -588,9 +588,7 @@ private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(CyzerColors.SurfaceElevated)
-            .border(1.dp, CyzerColors.Outline, RoundedCornerShape(20.dp))
+            .cyzerGlass(RoundedCornerShape(20.dp), CyzerColors.GlassCardFill)
             .padding(16.dp),
         content = content
     )
@@ -663,8 +661,8 @@ private fun SettingSwitchRow(
                 checkedThumbColor = Color.Black,
                 checkedTrackColor = AccentGreen,
                 uncheckedThumbColor = CyzerColors.TextMuted,
-                uncheckedTrackColor = CyzerColors.SurfaceHighlight,
-                uncheckedBorderColor = CyzerColors.Outline,
+                uncheckedTrackColor = CyzerColors.GlassLayerFill,
+                uncheckedBorderColor = CyzerColors.GlassLayerBorder,
                 disabledCheckedTrackColor = CyzerColors.Outline,
                 disabledUncheckedTrackColor = CyzerColors.SurfaceHighlight
             )
@@ -742,10 +740,10 @@ private fun DataActionRow(
 @Composable
 private fun settingsFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = AccentGreen,
-    unfocusedBorderColor = CyzerColors.OutlineStrong,
+    unfocusedBorderColor = CyzerColors.GlassLayerBorder,
     focusedTextColor = CyzerColors.TextPrimary,
     unfocusedTextColor = CyzerColors.TextPrimary,
     cursorColor = AccentGreen,
-    focusedContainerColor = CyzerColors.Surface,
-    unfocusedContainerColor = CyzerColors.Surface
+    focusedContainerColor = CyzerColors.GlassLayerFill,
+    unfocusedContainerColor = CyzerColors.GlassLayerFill
 )

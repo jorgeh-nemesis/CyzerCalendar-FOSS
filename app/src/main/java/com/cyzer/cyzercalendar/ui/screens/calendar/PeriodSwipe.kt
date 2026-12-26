@@ -70,12 +70,17 @@ class PeriodSwipeState(private val scope: CoroutineScope) {
     private var job: Job? = null
     private var pendingAction: (() -> Unit)? = null
 
-    internal val isBusy: Boolean get() = job?.isActive == true
-
     internal val contentAlpha: Float
         get() = 1f - FadeAmount * min(1f, abs(offsetX) / max(widthPx, 1).toFloat())
 
     internal fun dragBy(delta: Float) {
+        // A new touch can take over mid-animation: stop the slide and flush any pending
+        // period change so fast, consecutive swipes never get dropped or fight each other.
+        job?.cancel()
+        pendingAction?.let { pending ->
+            pendingAction = null
+            pending()
+        }
         val w = max(widthPx, 1).toFloat()
         offsetX = (offsetX + delta).coerceIn(-w, w)
     }
@@ -89,13 +94,16 @@ class PeriodSwipeState(private val scope: CoroutineScope) {
     ) {
         val w = max(widthPx, 1).toFloat()
         val x = offsetX
-        val farEnough = abs(x) >= w * CommitFraction
-        val flung = abs(velocityX) >= flingVelocityPx &&
-            abs(x) >= w * MinFlingFraction &&
-            (velocityX < 0f) == (x < 0f)
-        when {
-            (farEnough || flung) && x < 0f -> navigate(1, velocityX, onNext)
-            (farEnough || flung) && x > 0f -> navigate(-1, velocityX, onPrevious)
+        // A decisive fling wins on velocity alone (even if it interrupts an incoming
+        // slide); otherwise the drag has to travel a short share of the width.
+        val direction = when {
+            abs(velocityX) >= flingVelocityPx -> if (velocityX < 0f) 1 else -1
+            abs(x) >= w * CommitFraction -> if (x < 0f) 1 else -1
+            else -> 0
+        }
+        when (direction) {
+            1 -> navigate(1, velocityX, onNext)
+            -1 -> navigate(-1, velocityX, onPrevious)
             else -> snapBack(velocityX)
         }
     }
@@ -107,7 +115,7 @@ class PeriodSwipeState(private val scope: CoroutineScope) {
                 initialValue = offsetX,
                 targetValue = 0f,
                 initialVelocity = velocityX,
-                animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMedium),
+                animationSpec = spring(dampingRatio = 0.85f, stiffness = 2500f),
             ) { value, _ -> offsetX = value }
         }
     }
@@ -150,7 +158,7 @@ class PeriodSwipeState(private val scope: CoroutineScope) {
             animate(
                 initialValue = offsetX,
                 targetValue = 0f,
-                animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
+                animationSpec = spring(dampingRatio = 0.9f, stiffness = 2500f),
             ) { value, _ -> offsetX = value }
         }
     }
@@ -215,9 +223,8 @@ private fun Modifier.periodSwipeGesture(
         pointerInput(state) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
-                // Ignore touches while a slide is settling so animations never fight a drag.
-                if (state.isBusy) return@awaitEachGesture
-
+                // Touches are accepted even while a slide is still settling: dragBy takes
+                // over from the current offset so fast swipes can chain period after period.
                 val tracker = VelocityTracker()
                 tracker.addPosition(down.uptimeMillis, down.position)
                 val drag = awaitHorizontalPointerSlopOrCancellation(down.id, down.type) { change, overSlop ->
@@ -248,19 +255,16 @@ private fun Modifier.periodSwipeGesture(
 }
 
 /** Share of the surface width that commits a navigation on release. */
-private const val CommitFraction = 0.28f
-
-/** A fling still needs this share of the width of travel so tiny jitters are ignored. */
-private const val MinFlingFraction = 0.06f
+private const val CommitFraction = 0.18f
 
 /** How far the incoming content starts from the edge, as a share of the width. */
-private const val EntryFraction = 0.35f
+private const val EntryFraction = 0.22f
 
 /** How much the content fades while fully slid out. */
 private const val FadeAmount = 0.75f
 
-private const val ExitMinMillis = 90f
-private const val ExitExtraMillis = 90f
-private const val ReadyTimeoutMillis = 400L
+private const val ExitMinMillis = 40f
+private const val ExitExtraMillis = 45f
+private const val ReadyTimeoutMillis = 250L
 
-private val FlingVelocity = 700.dp
+private val FlingVelocity = 450.dp

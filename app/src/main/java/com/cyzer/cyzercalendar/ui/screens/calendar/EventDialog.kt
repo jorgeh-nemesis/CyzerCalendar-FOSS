@@ -99,7 +99,7 @@ fun EventDialog(
     val titleRequired = stringResource(R.string.title_required)
     val minDuration = stringResource(R.string.min_duration)
 
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -319,10 +319,9 @@ fun EventDialog(
                             fontWeight = FontWeight.SemiBold
                         )
                     }
-                    DropdownMenu(
+                    GlassDropdownMenu(
                         expanded = showReminderMenu,
-                        onDismissRequest = { showReminderMenu = false },
-                        modifier = Modifier.background(CyzerColors.SurfaceElevated)
+                        onDismissRequest = { showReminderMenu = false }
                     ) {
                         reminderOptions.forEach { (value, label) ->
                             DropdownMenuItem(
@@ -677,7 +676,7 @@ private fun TimeDialWrapper(
         initialMinute = initialMinutes % 60,
         is24Hour = true
     )
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = { onConfirm(state.hour * 60 + state.minute) }) {

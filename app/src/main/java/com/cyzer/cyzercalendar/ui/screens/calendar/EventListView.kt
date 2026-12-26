@@ -120,9 +120,9 @@ fun EventListView(
                     textStyle = MaterialTheme.typography.bodyMedium.copy(color = CyzerColors.TextPrimary),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = AccentGreen,
-                        unfocusedBorderColor = CyzerColors.OutlineStrong,
-                        focusedContainerColor = CyzerColors.Surface,
-                        unfocusedContainerColor = CyzerColors.Surface,
+                        unfocusedBorderColor = CyzerColors.GlassLayerBorder,
+                        focusedContainerColor = CyzerColors.GlassLayerFill,
+                        unfocusedContainerColor = CyzerColors.GlassLayerFill,
                         cursorColor = AccentGreen
                     )
                 )
@@ -186,7 +186,7 @@ fun EventListView(
                         },
                         shape = RoundedCornerShape(10.dp),
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = CyzerColors.SurfaceElevated,
+                            containerColor = CyzerColors.GlassLayerFill,
                             labelColor = CyzerColors.TextSecondary,
                             selectedContainerColor = CyzerColors.AccentSoft,
                             selectedLabelColor = AccentGreen
@@ -194,7 +194,7 @@ fun EventListView(
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true,
                             selected = isSelected,
-                            borderColor = CyzerColors.Outline,
+                            borderColor = CyzerColors.GlassLayerBorder,
                             selectedBorderColor = CyzerColors.AccentBorder
                         ),
                         modifier = Modifier.heightIn(min = 40.dp)
@@ -311,9 +311,7 @@ fun EventListView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 10.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(CyzerColors.SurfaceElevated)
-                    .border(1.dp, CyzerColors.Outline, RoundedCornerShape(14.dp))
+                    .cyzerGlass(RoundedCornerShape(14.dp), CyzerColors.GlassCardFill)
                     .padding(horizontal = 14.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
@@ -397,15 +395,13 @@ private fun EventListRow(
                 scaleX = scale
                 scaleY = scale
             }
-            .clip(shape)
-            .background(if (selected) CyzerColors.AccentSoft else CyzerColors.SurfaceElevated)
-            .border(
-                width = 1.dp,
-                color = when {
-                    selected -> CyzerColors.AccentBorder
-                    else -> CyzerColors.Outline
-                },
-                shape = shape
+            .cyzerGlass(
+                shape,
+                if (selected) CyzerColors.GlassCardSelected else CyzerColors.GlassCardFill
+            )
+            .then(
+                if (selected) Modifier.border(1.dp, CyzerColors.AccentBorder, shape)
+                else Modifier
             )
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
             .padding(12.dp),
@@ -487,9 +483,7 @@ private fun SortMenuPill(
             modifier = Modifier
                 .heightIn(min = 40.dp)
                 .widthIn(max = 170.dp)
-                .clip(pillShape)
-                .background(CyzerColors.SurfaceElevated)
-                .border(1.dp, CyzerColors.Outline, pillShape)
+                .cyzerGlass(pillShape, CyzerColors.GlassCardFill)
                 .clickable(role = Role.Button) { expanded = true }
                 .padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -511,10 +505,9 @@ private fun SortMenuPill(
             )
         }
 
-        DropdownMenu(
+        GlassDropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.background(CyzerColors.SurfaceElevated)
+            onDismissRequest = { expanded = false }
         ) {
             options.forEach { (key, res) ->
                 val selected = key == sortBy

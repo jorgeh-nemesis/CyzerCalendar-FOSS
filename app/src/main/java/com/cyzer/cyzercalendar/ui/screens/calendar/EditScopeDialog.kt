@@ -24,7 +24,7 @@ fun EditScopeDialog(
     onDismiss: () -> Unit,
     isEnglish: Boolean = true
 ) {
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -72,8 +72,8 @@ private fun ScopeOption(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(shape)
-            .background(CyzerColors.SurfaceHighlight)
-            .border(1.dp, CyzerColors.Outline, shape)
+            .background(CyzerColors.GlassLayerFill)
+            .border(1.dp, CyzerColors.GlassLayerBorder, shape)
             .clickable(role = Role.Button) { onSelected(value) }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

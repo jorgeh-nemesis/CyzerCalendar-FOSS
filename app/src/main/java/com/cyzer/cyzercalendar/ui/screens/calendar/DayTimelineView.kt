@@ -45,8 +45,8 @@ private fun DaySubHeader(date: LocalDate, isToday: Boolean, isEnglish: Boolean) 
             .fillMaxWidth()
             .padding(bottom = 4.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(CyzerColors.SurfaceElevated)
-            .border(1.dp, CyzerColors.Outline, RoundedCornerShape(14.dp))
+            .background(CyzerColors.GlassLayerFill)
+            .border(1.dp, CyzerColors.GlassLayerBorder, RoundedCornerShape(14.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically

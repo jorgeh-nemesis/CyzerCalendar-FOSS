@@ -33,6 +33,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -64,6 +65,13 @@ import com.cyzer.cyzercalendar.ui.theme.AccentGreen
 import com.cyzer.cyzercalendar.ui.theme.BackgroundCanvas
 import com.cyzer.cyzercalendar.ui.theme.CyzerCalendarTheme
 import com.cyzer.cyzercalendar.ui.theme.CyzerColors
+import com.cyzer.cyzercalendar.ui.theme.GlassAlertDialog
+import com.cyzer.cyzercalendar.ui.theme.GlassBackdropController
+import com.cyzer.cyzercalendar.ui.theme.GlassWindowBlurRadius
+import com.cyzer.cyzercalendar.ui.theme.LocalGlassBackdropController
+import com.cyzer.cyzercalendar.ui.theme.cyzerAmbientBackground
+import com.cyzer.cyzercalendar.ui.theme.cyzerGlass
+import com.cyzer.cyzercalendar.ui.theme.rememberGlassEnabled
 import com.cyzer.cyzercalendar.ui.theme.JetBrainsMonoFontFamily
 import com.cyzer.cyzercalendar.ui.theme.StructuralBorder
 import com.cyzer.cyzercalendar.ui.theme.SurfaceContainer
@@ -87,15 +95,35 @@ class MainActivity : FragmentActivity() {
         )
         setContent {
             CyzerCalendarTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = CyzerColors.Background
-                ) {
-                    val storageStatus by StorageState.status.collectAsState()
-                    when (val status = storageStatus) {
-                        is StorageStatus.Opening -> StorageLoadingScreen()
-                        is StorageStatus.Failed -> StorageRecoveryScreen(reason = status.reason)
-                        is StorageStatus.Ready -> AppContent()
+                val glassBackdrop = remember { GlassBackdropController() }
+                val glassEnabled = rememberGlassEnabled()
+                // Blur our own content while a glass dialog/sheet/menu is open; those
+                // windows stay translucent so the blurred screen shows through. Older
+                // devices get flat surfaces and no blur.
+                val blurModifier = if (glassEnabled && glassBackdrop.activeCount > 0) {
+                    Modifier.blur(GlassWindowBlurRadius, GlassWindowBlurRadius)
+                } else {
+                    Modifier
+                }
+                CompositionLocalProvider(LocalGlassBackdropController provides glassBackdrop) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(blurModifier)
+                            .cyzerAmbientBackground()
+                    ) {
+                        Surface(
+                            modifier = Modifier.fillMaxSize(),
+                            color = Color.Transparent,
+                            contentColor = CyzerColors.TextPrimary
+                        ) {
+                            val storageStatus by StorageState.status.collectAsState()
+                            when (val status = storageStatus) {
+                                is StorageStatus.Opening -> StorageLoadingScreen()
+                                is StorageStatus.Failed -> StorageRecoveryScreen(reason = status.reason)
+                                is StorageStatus.Ready -> AppContent()
+                            }
+                        }
                     }
                 }
             }
@@ -197,14 +225,16 @@ private fun AppContent() {
                     // part of the drawer layer and can act as a tap-to-close scrim. The sheet
                     // itself stays 288.dp wide (NavigationDrawerContent's panel width).
                     Row(modifier = Modifier.fillMaxSize()) {
+                        val drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
                         ModalDrawerSheet(
                             drawerState = drawerState,
                             modifier = Modifier
                                 .width(288.dp)
-                                .fillMaxHeight(),
-                            drawerContainerColor = CyzerColors.Surface,
+                                .fillMaxHeight()
+                                .cyzerGlass(drawerShape, CyzerColors.GlassSheetFill),
+                            drawerContainerColor = Color.Transparent,
                             drawerContentColor = CyzerColors.TextPrimary,
-                            drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
+                            drawerShape = drawerShape
                         ) {
                             NavigationDrawerContent(
                                 viewModel = calendarViewModel,
@@ -366,7 +396,7 @@ private fun StorageRecoveryScreen(reason: String?) {
     }
 
     if (showResetConfirm) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showResetConfirm = false },
             title = {
                 Text(

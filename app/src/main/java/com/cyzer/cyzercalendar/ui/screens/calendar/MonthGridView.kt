@@ -63,9 +63,7 @@ fun MonthLayoutToggle(
     Row(
         modifier = modifier
             .height(44.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(CyzerColors.SurfaceElevated)
-            .border(1.dp, CyzerColors.Outline, RoundedCornerShape(14.dp))
+            .cyzerGlass(RoundedCornerShape(14.dp), CyzerColors.GlassCardFill)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -150,9 +148,7 @@ fun MonthGridView(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(20.dp))
-            .background(CyzerColors.SurfaceElevated)
-            .border(1.dp, CyzerColors.Outline, RoundedCornerShape(20.dp))
+            .cyzerGlass(RoundedCornerShape(20.dp), CyzerColors.GlassCardFill)
     ) {
         grid.weeks.forEachIndexed { index, week ->
             key(week.startDate) {
@@ -503,9 +499,7 @@ fun MonthOverviewList(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(20.dp))
-            .background(CyzerColors.SurfaceElevated)
-            .border(1.dp, CyzerColors.Outline, RoundedCornerShape(20.dp))
+            .cyzerGlass(RoundedCornerShape(20.dp), CyzerColors.GlassCardFill)
             .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {
         Row(
@@ -544,11 +538,11 @@ fun MonthOverviewList(
                 },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = AccentGreen,
-                    unfocusedBorderColor = CyzerColors.OutlineStrong,
+                    unfocusedBorderColor = CyzerColors.GlassLayerBorder,
                     focusedTextColor = CyzerColors.TextPrimary,
                     unfocusedTextColor = CyzerColors.TextPrimary,
-                    focusedContainerColor = CyzerColors.Surface,
-                    unfocusedContainerColor = CyzerColors.Surface,
+                    focusedContainerColor = CyzerColors.GlassLayerFill,
+                    unfocusedContainerColor = CyzerColors.GlassLayerFill,
                     cursorColor = AccentGreen
                 ),
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color = CyzerColors.TextPrimary),
