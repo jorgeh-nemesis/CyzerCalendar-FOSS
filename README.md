@@ -168,10 +168,18 @@ The **Cyzer Suite Icons** source SVGs for this app live in
 
 ## Download
 
-The latest signed APK is published on GitHub Releases:
+The latest signed APK is published on GitHub Releases in the Cyzer
+organization:
 
-* [Cyzer Calendar v1.3.0](https://github.com/jorgeh-nemesis/CyzerCalendar-FOSS/releases/latest)
+* [CyzerCorp/CyzerCalendar-FOSS · latest release](https://github.com/CyzerCorp/CyzerCalendar-FOSS/releases/latest)
 * Asset: `CyzerCalendar-v1.3.0.apk`
+
+[`CyzerCorp/CyzerCalendar-FOSS`](https://github.com/CyzerCorp/CyzerCalendar-FOSS) is a
+read-only download mirror of
+[`jorgeh-nemesis/CyzerCalendar-FOSS`](https://github.com/jorgeh-nemesis/CyzerCalendar-FOSS).
+Branches, tags and releases are synced automatically by
+[`mirror.yml`](.github/workflows/mirror.yml); issues and pull requests are
+handled in the canonical repository. See [`docs/MIRROR.md`](docs/MIRROR.md).
 
 Cyzer Calendar requires Android 7.0 or newer (`minSdk 24`). If you previously
 installed a debug build, uninstall it before installing the release APK;
@@ -198,7 +206,9 @@ The certificate digest printed by `apksigner` must match the fingerprint above.
 Developed and maintained by **Cyzer**.
 
 * Website: [cyzer.com.br](https://cyzer.com.br)
-* Source / Issues: [GitHub Repository](https://github.com/jorgeh-nemesis/CyzerCalendar-FOSS)
+* Source / Issues / Pull requests: [jorgeh-nemesis/CyzerCalendar-FOSS](https://github.com/jorgeh-nemesis/CyzerCalendar-FOSS)
+* Downloads: [CyzerCorp/CyzerCalendar-FOSS](https://github.com/CyzerCorp/CyzerCalendar-FOSS) (read-only mirror)
+* Mirror runbook: [`docs/MIRROR.md`](docs/MIRROR.md)
 
 ## License
 
